@@ -80,6 +80,7 @@ try {
            WHERE product_id=?" . inyouStorageFilter($pdo, 'file_path') . " ORDER BY is_primary DESC,sort_order ASC,id ASC"
     );
 
+    $membershipStmt=$pdo->prepare('SELECT c.name FROM product_collections pc JOIN collections c ON c.id=pc.collection_id WHERE pc.product_id=? AND c.is_active=1 ORDER BY pc.sort_order,c.sort_order,c.id');
     $payload = [];
 
     foreach ($products as $product) {
@@ -153,11 +154,14 @@ try {
             ];
         }
 
+        $membershipStmt->execute([(int)$product['id']]);
+        $memberships=$membershipStmt->fetchAll(PDO::FETCH_COLUMN);
         $payload[] = [
             'id' => substr($slug, 0, 60),
             'name' => mb_substr((string)$product['name'], 0, 100),
             'description' => mb_substr((string)($product['description'] ?? ''), 0, 1000),
             'collection' => $collection,
+            'collections' => $memberships,
             'tipo' => (string)$product['product_type'],
             'para' => (string)$product['audience'],
             'fit' => (string)$product['fit'],
