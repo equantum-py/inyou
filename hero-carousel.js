@@ -60,6 +60,7 @@
   if(!sources.length){
    container.replaceChildren();
    container.classList.remove('hero-has-carousel','hero-has-upload');
+   container.style.removeProperty('--home-hero-ratio');
    return;
   }
   // Hasta que esté decodificada la primera diapositiva, mantener el fondo neutro.
@@ -105,6 +106,12 @@
    fragments.push(left,right,dots);
   }
   if(seq!==generation)return;
+  // Use the real ratio of the first valid banner for this viewport. A fixed
+  // ratio selected per device stays stable while the slides rotate.
+  const ratio=initial.naturalWidth/initial.naturalHeight;
+  const valid=mq.matches?(ratio>=1.2&&ratio<=2.5):(ratio>=2.5&&ratio<=5);
+  if(valid)container.style.setProperty('--home-hero-ratio',String(ratio));
+  else container.style.removeProperty('--home-hero-ratio');
   container.replaceChildren(...fragments);
   container.style.setProperty('background-image','none','important');
   container.classList.remove('hero-has-upload');

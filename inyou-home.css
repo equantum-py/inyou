@@ -1,0 +1,155 @@
+/* InYou Home V2 — boutique comercial, mobile first.
+   Limitado a la página principal; no modifica la ficha ni el administrador. */
+.home-v2{--bg:#faf7f3;--paper:#fffdf9;--ink:#191716;--line:#eae1d9;background:var(--bg);padding-bottom:0}
+.home-v2 .container{width:min(1440px,calc(100% - 32px));margin-inline:auto}
+html:has(.home-v2){scroll-padding-top:85px}
+.home-v2 [hidden]{display:none!important}
+.home-v2 .notice{padding:8px 10px;font-size:11px;line-height:1.3;letter-spacing:.02em}
+.home-v2 .site-header{background:#faf7f3;backdrop-filter:none;border-bottom:1px solid #eae1d9}
+.home-v2 .header-inner{height:64px;gap:12px;grid-template-columns:auto 1fr auto}
+.home-v2 .site-header .brand-isotype{width:134px;max-height:60px}
+.home-v2 .desktop-nav{gap:clamp(15px,2.8vw,42px);align-items:center;font-size:14px;font-weight:600;white-space:nowrap}
+.home-v2 .desktop-nav a,.home-v2 .desktop-nav button{padding:20px 0;border:0;background:none;color:inherit}
+.home-v2 .desktop-nav :is(a,button):hover{color:var(--brand-primary)}
+.home-v2 .header-actions{gap:4px}
+.home-v2 .icon-action,.home-v2 .menu-button{width:40px;min-width:40px;height:40px;padding:8px;color:var(--ink)}
+.home-v2 .favorites-header{display:grid}
+.home-v2 .ui-icon{display:block;width:24px;height:24px;flex:none}
+.home-v2 .mini-count{font-size:10px;min-width:17px;height:17px;top:0;right:0;background:var(--brand-primary)}
+.home-v2 .hero{position:relative;background:#eee1d4}
+.home-v2 .hero-media{background-color:#eee1d4!important}
+.home-v2 .hero-fallback{position:absolute;top:50%;left:7%;transform:translateY(-56%);color:var(--brand-primary);pointer-events:none}
+.home-v2 .hero-fallback p{letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:700;margin:0 0 7px}
+.home-v2 .hero-fallback h2{font-family:Georgia,serif;font-size:clamp(24px,4vw,58px);font-weight:400;line-height:1.04;margin:0}
+.home-v2 .hero:has(.hero-has-carousel) .hero-fallback{display:none}
+.home-v2 .hero-shop-link{position:absolute;bottom:12%;left:7%;z-index:4;border:0;border-radius:999px;background:var(--brand-primary);color:#fff;min-height:40px;padding:0 18px;font-size:13px;font-weight:700}
+.home-v2 .hero .hero-media.hero-has-carousel .inyou-carousel-arrow{background:#fff9;color:var(--brand-primary);border:0;width:36px;height:36px}
+.home-v2 .hero .hero-media.hero-has-carousel .inyou-carousel-dots{background:none;padding:4px;gap:7px}
+.home-v2 .hero .hero-media.hero-has-carousel .inyou-carousel-dots button{width:9px;min-width:9px;height:9px;border:1px solid #fff;background:#fffc}
+.home-v2 .hero .hero-media.hero-has-carousel .inyou-carousel-dots button.is-active{width:9px;background:var(--brand-primary)}
+.home-v2 .benefit-strip{background:#f7f1eb;border-bottom:1px solid var(--line);border-top:0}
+.home-v2 .benefit-grid{grid-template-columns:repeat(4,minmax(0,1fr));padding:13px 0;gap:0}
+.home-v2 .benefit-grid>div,.home-v2 .benefit-grid>a,.home-v2 .benefit-whatsapp{display:flex;align-items:center;justify-content:center;gap:10px;min-height:32px;padding:0 10px;border:0;border-right:1px solid #e3d9d0;background:none;text-align:center}
+.home-v2 .benefit-whatsapp{border-right:0}
+.home-v2 .benefit-grid strong{font-size:12px;font-weight:600;color:#222;line-height:1.25}
+.home-v2 .benefit-grid .ui-icon{color:var(--brand-primary);width:24px;height:24px}
+.home-v2 .category-section{padding:30px 0 8px}
+.home-v2 .section-heading{align-items:center;gap:10px;margin:0 0 15px}
+.home-v2 .section-heading h2{font:400 clamp(23px,2.8vw,35px)/1.12 Georgia,'Times New Roman',serif;letter-spacing:-.045em;margin:0;color:var(--brand-primary)}
+.home-v2 .category-section .section-heading h2{color:var(--ink)}
+.home-v2 .text-link{font-weight:700;color:var(--brand-primary);font-size:13px;text-decoration:none;white-space:nowrap;min-height:36px}
+.home-v2 .text-link:hover{text-decoration:underline}
+.home-v2 .shop-shortcuts{width:100%;margin:0;padding:0;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.home-v2 .shop-shortcuts>*{display:block;min-width:0;text-align:center;border:0;border-radius:12px;background:#f1ebe4;padding:0 0 10px;overflow:hidden}
+.home-v2 .shortcut-image{width:100%;aspect-ratio:1.14;border-radius:12px;margin:0 0 9px;background-color:#e9dfd5;background-position:center 35%;transition:filter .2s}
+.home-v2 .shortcut-shirts{background-image:var(--street)}
+.home-v2 .shortcut-collections{background-image:var(--woman3)}
+.home-v2 .shop-shortcuts strong{font-size:14px;font-weight:650;line-height:1.2;padding:0 3px}
+.home-v2 .fashion-section{padding-top:28px;padding-bottom:26px}
+.home-v2 #productGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:start}
+.home-v2 #productGrid .product-image{border-radius:9px;aspect-ratio:3/4;background:#eee4da}
+.home-v2 #productGrid .product-info{padding:0;background:none;border:0}
+.home-v2 #productGrid .product-title{font-size:14px;font-weight:600;margin:8px 0 3px;line-height:1.35}
+.home-v2 #productGrid .product-price{font-size:15px;font-weight:700;color:var(--ink);margin:0}
+.home-v2 #productGrid .favorite-btn{width:34px;height:34px;right:7px;top:7px;font-size:23px;line-height:1;background:#fffC}
+.home-v2 #productGrid .favorite-btn.active{background:var(--brand-primary);color:white}
+.home-v2 #destacados:not(.catalog-expanded) #productGrid :is(.product-facts,.variant-info,.visual-variant-picker,.product-controls,.product-view-detail,.product-tag:not(.sample-photo-label),.gallery-count,.gallery-nav){display:none}
+.home-v2 .catalog-expanded .catalog-filter-bar{margin:0 0 12px}
+.home-v2 .catalog-expanded #productGrid .product-card{padding-bottom:8px}
+.home-v2 .catalog-empty{padding:22px 12px;border-radius:8px}
+.home-v2 .catalog-empty h3{font-size:16px;margin:0 0 5px}
+.home-v2 .catalog-empty p{font-size:13px;margin:0}
+.home-v2 .campaign-section{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:10px 0 30px}
+.home-v2 .campaign-card{display:grid;grid-template-columns:1fr 1fr;min-height:195px;overflow:hidden;border-radius:12px}
+.home-v2 .campaign-wine{background:#630d22;color:#fff}
+.home-v2 .campaign-cream{background:#e9dcd1;color:var(--brand-primary)}
+.home-v2 .campaign-copy{align-self:center;position:relative;z-index:1;padding:18px 8px 18px 24px}
+.home-v2 .campaign-copy h2{font:400 clamp(25px,3vw,41px)/1.02 Georgia,serif;letter-spacing:-.04em;margin:0 0 10px}
+.home-v2 .campaign-copy p{font-size:13px;line-height:1.35;margin:0 0 13px}
+.home-v2 .campaign-copy button{color:inherit;background:none;border:1px solid currentColor;border-radius:999px;min-height:36px;padding:0 12px;font-size:12px;font-weight:650}
+.home-v2 .campaign-card .look{aspect-ratio:auto;height:100%;min-width:0;background-position:center 33%;background-color:#dac7b9}
+.home-v2 .collections-section{background:#f5eee8;padding:26px 0}
+.home-v2 .collection-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.home-v2 .collection-card{min-width:0;min-height:0;aspect-ratio:1.3;border-radius:10px;padding:13px}
+.home-v2 .collection-card strong{font-size:clamp(17px,2.2vw,26px);margin:0}
+.home-v2 .collection-card small{display:none}
+.home-v2 .season-section{padding:25px 0}
+.home-v2 .season-card{display:grid;grid-template-columns:1fr 1fr;min-height:0;border-radius:12px}
+.home-v2 .season-photo{min-height:160px;max-height:230px;order:0}
+.home-v2 .season-copy{padding:18px 24px;order:1}
+.home-v2 .season-copy h2{font-size:clamp(25px,3vw,36px);margin:0 0 8px}
+.home-v2 .season-copy p{font-size:13px;line-height:1.5;margin:0 0 7px}
+.home-v2 .brand-block{padding:24px 0;background:#f3ebe4}
+.home-v2 .brand-grid{grid-template-columns:1fr auto;gap:20px}
+.home-v2 .brand-grid h2{font-size:clamp(24px,3vw,36px);margin:0 0 8px}
+.home-v2 .brand-grid p{font-size:13px;line-height:1.55;margin:0 0 8px}
+.home-v2 .brand-visual{min-height:0;width:140px;height:96px;border-radius:8px;padding:12px}
+.home-v2 .brand-visual span{font-size:25px}
+.home-v2 .footer{padding:23px 0;background:#eee5de}
+.home-v2 .footer .brand-isotype{width:115px}
+.home-v2 .footer-grid{align-items:center;gap:15px}
+.home-v2 .footer-links{gap:15px}
+.home-v2 .whatsapp-float{bottom:18px;right:16px;width:46px;height:46px}
+.home-v2 .mobile-bottom-nav{display:none}
+@media(max-width:900px){
+ .home-v2 .header-inner{height:57px;grid-template-columns:40px minmax(0,1fr) auto;gap:5px}
+ .home-v2 .menu-button{display:grid;place-items:center;padding:8px}
+ .home-v2 .desktop-nav{display:none}
+ .home-v2 .site-header .wordmark{justify-self:start}
+ .home-v2 .site-header .brand-isotype{width:118px;max-height:52px}
+ .home-v2 .header-actions{gap:0}
+ .home-v2 .icon-action{width:38px;min-width:38px;height:40px}
+ .home-v2 .notice{font-size:9.5px;padding:7px 5px}
+ .home-v2 .benefit-grid{padding:10px 0}
+ .home-v2 .benefit-grid>div,.home-v2 .benefit-grid>a,.home-v2 .benefit-whatsapp{flex-direction:column;gap:5px;padding:2px 6px;min-height:48px;border-bottom:0}
+ .home-v2 .benefit-grid strong{font-size:10px}
+ .home-v2 .benefit-grid .ui-icon{width:22px;height:22px}
+ .home-v2 .category-section{padding:20px 0 4px}
+ .home-v2 .shop-shortcuts{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px)/5);grid-template-columns:none;overflow-x:auto;gap:8px;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 0}
+ .home-v2 .shop-shortcuts::-webkit-scrollbar{display:none}
+ .home-v2 .shop-shortcuts>*{scroll-snap-align:start;border-radius:9px;padding-bottom:7px}
+ .home-v2 .shortcut-image{border-radius:9px;margin-bottom:6px;aspect-ratio:1.08}
+ .home-v2 .shop-shortcuts strong{font-size:11px}
+ .home-v2 .fashion-section{padding:20px 0 18px}
+ .home-v2 #productGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}
+ .home-v2 #destacados:not(.catalog-expanded) #productGrid{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 10px)/2);grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+ .home-v2 #destacados:not(.catalog-expanded) #productGrid::-webkit-scrollbar{display:none}
+ .home-v2 #destacados:not(.catalog-expanded) #productGrid .product-card{scroll-snap-align:start}
+ .home-v2 #destacados:not(.catalog-expanded) #productGrid .product-image{aspect-ratio:1.25}
+ .home-v2 #productGrid .product-title{font-size:13px}
+ .home-v2 #productGrid .product-price{font-size:14px}
+ .home-v2 .campaign-section{display:grid;grid-template-columns:1fr;gap:10px;padding:8px 0 22px}
+ .home-v2 .campaign-card{min-height:147px}
+ .home-v2 .campaign-copy{padding:13px 6px 13px 16px}
+ .home-v2 .campaign-copy h2{font-size:27px}
+ .home-v2 .campaign-copy p{font-size:12px;margin-bottom:10px}
+ .home-v2 .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .home-v2 .collection-card{aspect-ratio:1.35}
+ .home-v2 .season-copy{padding:14px}
+ .home-v2 .season-photo{min-height:155px}
+ .home-v2 .season-copy h2{font-size:24px}
+ .home-v2 .brand-visual{width:90px;height:90px}
+ .home-v2 .brand-visual span{font-size:20px}
+ .home-v2 .footer-grid{align-items:flex-start;gap:10px}
+ .home-v2 .hero .hero-shop-link{bottom:9%;min-height:35px;padding:0 13px;font-size:11px}
+ .home-v2 .hero .hero-media.hero-has-carousel .inyou-carousel-arrow{width:30px;height:30px;font-size:23px}
+ .home-v2 .section-heading h2{font-size:23px}
+ .home-v2 .text-link{font-size:11px}
+ .home-v2 .search-panel .search-shell{border-radius:0}
+ .home-v2 .search-top input{min-width:0}
+}
+@media(max-width:370px){
+ .home-v2 .container{width:calc(100% - 24px)}
+ .home-v2 .header-inner{grid-template-columns:36px minmax(0,1fr) auto}
+ .home-v2 .site-header .brand-isotype{width:106px}
+ .home-v2 .icon-action{width:35px;min-width:35px}
+ .home-v2 .shop-shortcuts{gap:6px;grid-auto-columns:calc((100% - 24px)/5)}
+ .home-v2 .shop-shortcuts strong{font-size:10px}
+ .home-v2 .section-heading h2{font-size:21px}
+}
+
+/* Keep the real uploaded banner complete and edge-to-edge when its ratio is usable. */
+.home-v2 .hero .hero-media.hero-has-carousel{aspect-ratio:var(--home-hero-ratio, 1920 / 450)!important}
+.home-v2 .home-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.home-v2 .skip-link:focus{left:12px;top:8px;z-index:200;background:white;color:var(--brand-primary);padding:10px}
+@media(max-width:767px){.home-v2 .hero .hero-media.hero-has-carousel{aspect-ratio:var(--home-hero-ratio, 750 / 507)!important}}
