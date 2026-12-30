@@ -56,10 +56,10 @@ try{
  (SELECT pi.file_path FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.is_primary DESC,pi.sort_order,pi.id LIMIT 1) cover_path
  FROM products p".$whereSql." ORDER BY p.updated_at DESC,p.id DESC LIMIT ".$perPage." OFFSET ".$offset;
  $q=$pdo->prepare($sql);$q->execute($params);$items=$q->fetchAll();
- $totals=$pdo->query("SELECT COUNT(*) total,SUM(status='active') active_count,SUM(status='draft') draft_count,SUM(status='archived') archived_count FROM products")->fetch();
+ $totals=$pdo->query("SELECT COUNT(*) total,COUNT(CASE WHEN status='active' THEN 1 END) active_count,COUNT(CASE WHEN status='draft' THEN 1 END) draft_count,COUNT(CASE WHEN status='archived' THEN 1 END) archived_count FROM products")->fetch();
  if(isset($_GET['saved']))$notice='Cambios guardados correctamente.';
  if(isset($_GET['imported']))$notice='Prendas incorporadas: '.(int)$_GET['imported'].'. Ya estaban registradas: '.(int)($_GET['existing']??0).'. Se guardaron como borradores, sin stock activo ni imágenes.';
-}catch(Throwable $e){if($pdo&&$pdo->inTransaction())$pdo->rollBack();error_log('InYou productos: '.$e->getMessage());$error=$e instanceof PDOException?'No se pudo completar la operación en MySQL.':$e->getMessage();}
+}catch(Throwable $e){if($pdo&&$pdo->inTransaction())$pdo->rollBack();error_log('InYou productos: '.$e->getMessage());$error=$e instanceof PDOException?'No se pudo completar la operación en la base de datos.':$e->getMessage();}
 ?>
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Productos · InYou</title><link rel="stylesheet" href="/admin/style.css"><link rel="stylesheet" href="/admin/fashion-admin.css?v=3"></head>
