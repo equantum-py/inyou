@@ -7,7 +7,7 @@ requireAuth();
 $id=filter_var($_GET['product']??$_POST['product_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
 $isNew=(!$id&&isset($_GET['new']));
 if(!$id&&!$isNew){http_response_code(400);exit('Producto no válido.');}
-$canEdit=canManageCatalog();$error='';$notice='';$product=null;$variants=[];$photos=[];$collections=[];$sizes=[];
+$canEdit=canManageCatalog();$error='';$notice='';$product=null;$variants=[];$photos=[];$collections=[];$sizes=[];$selectedCollections=[];
 try{
  $pdo=db();
  $collections=$pdo->query('SELECT id,name FROM collections WHERE is_active=1 ORDER BY sort_order,id')->fetchAll();
@@ -16,6 +16,7 @@ try{
   $find=$pdo->prepare("SELECT p.*, (SELECT pc.collection_id FROM product_collections pc WHERE pc.product_id=p.id ORDER BY pc.sort_order LIMIT 1) AS collection_id FROM products p WHERE p.id=?");
   $find->execute([$id]);$product=$find->fetch();
   if(!$product)throw new RuntimeException('Producto no encontrado.');
+  $assigned=$pdo->prepare('SELECT collection_id FROM product_collections WHERE product_id=? ORDER BY sort_order,collection_id');$assigned->execute([$id]);$selectedCollections=array_map('intval',$assigned->fetchAll(PDO::FETCH_COLUMN));
  }
  if($_SERVER['REQUEST_METHOD']==='POST'){
   if(!$canEdit){http_response_code(403);throw new RuntimeException('No tenés permiso para editar productos.');}
@@ -26,7 +27,7 @@ try{
    $name=trim((string)($_POST['name']??''));
    $description=trim((string)($_POST['description']??''));
    $priceRaw=trim((string)($_POST['base_price']??''));
-   $collectionId=filter_var($_POST['collection_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+   
    $type=(string)($_POST['product_type']??'remera');
    $audience=(string)($_POST['audience']??'Unisex');
    $fit=(string)($_POST['fit']??'');
@@ -35,9 +36,12 @@ try{
    if(!preg_match('/^[0-9]{1,12}$/',$priceRaw)||(int)$priceRaw<=0)throw new RuntimeException('Ingresá un precio válido en guaraníes.');
    if(!in_array($type,['remera','kepi'],true)||!in_array($audience,['Mujer','Hombre','Unisex'],true)||!in_array($fit,['','Regular','Oversize','Cropped','Único'],true))throw new RuntimeException('Revisá tipo, público y corte de la prenda.');
    if(!in_array($requestedStatus,['draft','active'],true))throw new RuntimeException('Estado no válido.');
-   if(!$collectionId)throw new RuntimeException('Elegí una colección.');
+   $collectionIds=$_POST['collection_ids']??[];
+   if(!is_array($collectionIds)||count($collectionIds)>100)throw new RuntimeException('Colecciones inválidas.');
+   $collectionIds=array_values(array_unique(array_map(static function($value){$id=filter_var($value,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if(!$id)throw new RuntimeException('Colección inválida.');return $id;},$collectionIds)));
+   if(!$collectionIds)throw new RuntimeException('Elegí al menos una colección.');
    $valid=$pdo->prepare('SELECT COUNT(*) FROM collections WHERE id=? AND is_active=1');
-   $valid->execute([$collectionId]);if(!(int)$valid->fetchColumn())throw new RuntimeException('Elegí una colección activa.');
+   foreach($collectionIds as $collectionId){$valid->execute([$collectionId]);if(!(int)$valid->fetchColumn())throw new RuntimeException('Elegí colecciones activas.');}
    $rows=$_POST['new_variants']??[];
    if(!is_array($rows)||count($rows)>50)throw new RuntimeException('Máximo 50 combinaciones de talle y color.');
    $validatedVariants=[];$used=[];
@@ -90,7 +94,7 @@ try{
     $insert=$pdo->prepare("INSERT INTO products (sku,slug,name,description,base_price,currency,status,featured,product_type,audience,fit) VALUES (NULL,?,?,?,?,'PYG','draft',0,?,?,?)");
     $insert->execute([$slug,$name,$description!==''?$description:null,(int)$priceRaw,$type,$audience,$fit]);
     $id=(int)$pdo->lastInsertId();
-    $pdo->prepare('INSERT INTO product_collections (product_id,collection_id,sort_order) VALUES (?,?,0)')->execute([$id,$collectionId]);
+    $link=$pdo->prepare('INSERT INTO product_collections (product_id,collection_id,sort_order) VALUES (?,?,?)');foreach($collectionIds as $order=>$collectionId){$link->execute([$id,$collectionId,$order]);}
     $addVariant=$pdo->prepare("INSERT INTO product_variants (product_id,size_id,sku,color_name,price_override,stock_qty,availability_mode,lead_time,is_active,sort_order) VALUES (?,?,?,?,?,?,'stock','',?,?)");
     foreach($validatedVariants as $index=>$v){
      $sku='INY-'.$id.'-'.strtoupper(bin2hex(random_bytes(5)));
@@ -116,18 +120,21 @@ try{
   if(!$id)throw new RuntimeException('Primero guardá los datos básicos de la prenda.');
   if($action==='details'){
    $name=trim((string)($_POST['name']??''));$description=trim((string)($_POST['description']??''));
-   $priceRaw=trim((string)($_POST['base_price']??''));$collectionId=filter_var($_POST['collection_id']??null,FILTER_VALIDATE_INT);
+   $priceRaw=trim((string)($_POST['base_price']??''));
    $type=(string)($_POST['product_type']??'remera');$audience=(string)($_POST['audience']??'Unisex');$fit=(string)($_POST['fit']??'');
    if(!in_array($type,['remera','kepi'],true)||!in_array($audience,['Mujer','Hombre','Unisex'],true)||!in_array($fit,['','Regular','Oversize','Cropped','Único'],true))throw new RuntimeException('Revisá tipo, público y corte de la prenda.');
    if($name===''||mb_strlen($name)>200)throw new RuntimeException('Ingresá un nombre de hasta 200 caracteres.');
    if(!preg_match('/^[0-9]{1,12}$/',$priceRaw)||(int)$priceRaw<1)throw new RuntimeException('Ingresá el precio en guaraníes, sin puntos ni comas.');
-   if(!$collectionId)throw new RuntimeException('Seleccioná una colección.');
-   $valid=$pdo->prepare('SELECT COUNT(*) FROM collections WHERE id=? AND is_active=1');$valid->execute([$collectionId]);
-   if(!(int)$valid->fetchColumn())throw new RuntimeException('La colección seleccionada no está disponible.');
+   $collectionIds=$_POST['collection_ids']??[];
+   if(!is_array($collectionIds)||count($collectionIds)>100)throw new RuntimeException('Colecciones inválidas.');
+   $collectionIds=array_values(array_unique(array_map(static function($value){$id=filter_var($value,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if(!$id)throw new RuntimeException('Colección inválida.');return $id;},$collectionIds)));
+   if(!$collectionIds)throw new RuntimeException('Elegí al menos una colección.');
+   $valid=$pdo->prepare('SELECT COUNT(*) FROM collections WHERE id=? AND is_active=1');
+   foreach($collectionIds as $collectionId){$valid->execute([$collectionId]);if(!(int)$valid->fetchColumn())throw new RuntimeException('Elegí colecciones activas.');}
    $pdo->beginTransaction();
    $pdo->prepare('UPDATE products SET name=?,description=?,base_price=?,product_type=?,audience=?,fit=? WHERE id=?')->execute([$name,$description,(int)$priceRaw,$type,$audience,$fit,$id]);
    $pdo->prepare('DELETE FROM product_collections WHERE product_id=?')->execute([$id]);
-   $pdo->prepare('INSERT INTO product_collections (product_id,collection_id,sort_order) VALUES (?,?,0)')->execute([$id,$collectionId]);
+   $link=$pdo->prepare('INSERT INTO product_collections (product_id,collection_id,sort_order) VALUES (?,?,?)');foreach($collectionIds as $order=>$collectionId){$link->execute([$id,$collectionId,$order]);}
    $pdo->commit();auditLog($pdo,'product.update','product',$id);
   }elseif($action==='variants'){
    $rows=$_POST['variants']??null;
@@ -241,7 +248,7 @@ try{
 if(!$product)$product=['name'=>'Nueva prenda','status'=>'draft','base_price'=>0,'description'=>'','collection_id'=>0,'product_type'=>'remera','audience'=>'Unisex','fit'=>''];
 $hasPhoto=false;foreach($photos as $p){if(inyouStorageIsPath((string)$p['file_path'])){$hasPhoto=true;break;}}
 $available=0;foreach($variants as $v){if($v['is_active']&&($v['availability_mode']==='bajo_pedido'||(int)$v['stock_qty']>0))$available++;}
-$hasCollection=false;foreach($collections as $c){if((int)$c['id']===(int)($product['collection_id']??0)){$hasCollection=true;break;}}
+$hasCollection=false;foreach($collections as $c){if(in_array((int)$c['id'],$selectedCollections,true)){$hasCollection=true;break;}}
 $readyToPublish=(!$variants||$available>0)&&$hasCollection&&(int)($product['base_price']??0)>0;
 
 ?>
@@ -272,7 +279,7 @@ $readyToPublish=(!$variants||$available>0)&&$hasCollection&&(int)($product['base
     <textarea id="new-desc" name="description" placeholder="Material, estilo, cuidados y detalles"><?=h((string)($_POST['description']??''))?></textarea>
     <div class="fields">
      <div><label class="caption" for="new-price">Precio en G. *</label><input id="new-price" type="number" min="1" name="base_price" required placeholder="Ej.: 85000" value="<?=h((string)($_POST['base_price']??''))?>"></div>
-     <div><label class="caption" for="new-coll">Colección *</label><select id="new-coll" name="collection_id" required><option value="">Elegir colección</option><?php foreach($collections as $c):?><option value="<?=(int)$c['id']?>" <?=((int)($_POST['collection_id']??0)===(int)$c['id'])?'selected':''?>><?=h($c['name'])?></option><?php endforeach;?></select></div>
+     <div class="field-full"><fieldset style="border:1px solid #e5ddd8;border-radius:8px;padding:12px"><legend class="caption">Colecciones</legend><p style="font-size:13px;margin:0 0 10px">Seleccioná una o varias colecciones para esta prenda.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px"><?php foreach($collections as $c):?><label style="display:flex;align-items:center;gap:8px"><input style="width:auto" type="checkbox" name="collection_ids[]" value="<?=(int)$c['id']?>" <?=in_array((int)$c['id'],array_map('intval',(array)($_POST['collection_ids']??[])),true)?'checked':''?> ><?=h($c['name'])?></label><?php endforeach;?></div></fieldset></div>
      <div><label class="caption" for="new-type">Tipo</label><select id="new-type" name="product_type"><option value="remera">Remera</option><option value="kepi">Kepi</option></select></div>
      <div><label class="caption" for="new-aud">Para quién</label><select id="new-aud" name="audience"><option>Mujer</option><option>Hombre</option><option selected>Unisex</option></select></div>
      <div><label class="caption" for="new-fit">Corte</label><select id="new-fit" name="fit"><option value="">Sin definir</option><option>Regular</option><option>Oversize</option><option>Cropped</option><option>Único</option></select></div>
@@ -337,7 +344,7 @@ $readyToPublish=(!$variants||$available>0)&&$hasCollection&&(int)($product['base
 <div class="studio-editor-layout"><div class="studio-editor-primary">
 <nav class="quick-nav" aria-label="Navegar dentro del editor"><a href="#datos">Información</a><a href="#fotos">Fotografías</a><a href="#talles">Talles y stock</a><a href="#publicar">Publicación</a></nav>
 <section class="block" id="datos"><div class="section-head"><div><h2>Información del producto</h2><p class="hint">Nombre, precio y descripción. Nada más para empezar.</p></div></div>
-<form method="post"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="product_id" value="<?=$id?>"><input type="hidden" name="action" value="details"><div class="fields"><div class="field-full"><label class="caption" for="pname">Nombre</label><input id="pname" type="text" name="name" maxlength="200" required value="<?=h($product['name'])?>" <?=$canEdit?'':'disabled'?>></div><div><label class="caption" for="pprice">Precio base en G.</label><input id="pprice" type="number" name="base_price" min="1" required value="<?=(int)$product['base_price']?>" <?=$canEdit?'':'disabled'?>></div><div><label class="caption" for="pcoll">Colección</label><select id="pcoll" name="collection_id" required <?=$canEdit?'':'disabled'?>><?php foreach($collections as $c):?><option value="<?=(int)$c['id']?>" <?=((int)$c['id']===(int)$product['collection_id'])?'selected':''?>><?=h($c['name'])?></option><?php endforeach;?></select></div>
+<form method="post"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="product_id" value="<?=$id?>"><input type="hidden" name="action" value="details"><div class="fields"><div class="field-full"><label class="caption" for="pname">Nombre</label><input id="pname" type="text" name="name" maxlength="200" required value="<?=h($product['name'])?>" <?=$canEdit?'':'disabled'?>></div><div><label class="caption" for="pprice">Precio base en G.</label><input id="pprice" type="number" name="base_price" min="1" required value="<?=(int)$product['base_price']?>" <?=$canEdit?'':'disabled'?>></div><div class="field-full"><fieldset style="border:1px solid #e5ddd8;border-radius:8px;padding:12px"><legend class="caption">Colecciones</legend><p style="font-size:13px;margin:0 0 10px">Seleccioná una o varias colecciones para esta prenda.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px"><?php foreach($collections as $c):?><label style="display:flex;align-items:center;gap:8px"><input style="width:auto" type="checkbox" name="collection_ids[]" value="<?=(int)$c['id']?>" <?=in_array((int)$c['id'],$selectedCollections,true)?'checked':''?> <?=$canEdit?'':'disabled'?>><?=h($c['name'])?></label><?php endforeach;?></div></fieldset></div>
 <div><label class="caption" for="ptype">Tipo de prenda</label><select id="ptype" name="product_type" <?=$canEdit?'':'disabled'?>><?php foreach(['remera'=>'Remera','kepi'=>'Kepi'] as $key=>$value):?><option value="<?=h($key)?>" <?=($product['product_type']??'remera')===$key?'selected':''?>><?=h($value)?></option><?php endforeach;?></select></div>
 <div><label class="caption" for="paudience">Para quién</label><select id="paudience" name="audience" <?=$canEdit?'':'disabled'?>><?php foreach(['Mujer','Hombre','Unisex'] as $value):?><option value="<?=h($value)?>" <?=($product['audience']??'Unisex')===$value?'selected':''?>><?=h($value)?></option><?php endforeach;?></select></div>
 <div><label class="caption" for="pfit">Corte / fit</label><select id="pfit" name="fit" <?=$canEdit?'':'disabled'?>><?php foreach([''=>'Sin definir','Regular'=>'Regular','Oversize'=>'Oversize','Cropped'=>'Cropped','Único'=>'Único'] as $key=>$value):?><option value="<?=h($key)?>" <?=($product['fit']??'')===$key?'selected':''?>><?=h($value)?></option><?php endforeach;?></select></div>
