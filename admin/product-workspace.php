@@ -77,7 +77,7 @@ try{
    }
    if($requestedStatus==='active'){
     $sellable=false;foreach($validatedVariants as $variant){if($variant['active']&&$variant['stock']>0){$sellable=true;break;}}
-    if(($validatedVariants&&!$sellable)||!count($images))throw new RuntimeException('Para publicar necesitás una foto y, si cargaste variantes, al menos una disponible. Podés guardar como borrador.');
+    if($validatedVariants&&!$sellable)throw new RuntimeException('Si cargaste variantes, necesitás al menos una disponible. Podés guardar como borrador.');
    }
    $baseSlug=trim((string)preg_replace('/[^a-z0-9]+/','-',strtolower(iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$name)?:$name)),'-');
    $baseSlug=substr($baseSlug?:'prenda',0,110);
@@ -181,7 +181,7 @@ try{
     if(!$checks||(int)$checks['base_price']<=0)throw new RuntimeException('Antes de publicar, cargá un precio válido.');
     if(!(int)$checks['collections_ok'])throw new RuntimeException('Antes de publicar, seleccioná una colección activa.');
     if((int)$checks['variants_total']>0&&!(int)$checks['variants_ok'])throw new RuntimeException('Antes de publicar, activá al menos un talle/color con stock o bajo pedido.');
-    if(!(int)$checks['images_ok'])throw new RuntimeException('Antes de publicar, subí una fotografía.');
+
    }
    if($newStatus==='archived'&&trim((string)($_POST['confirm_archive']??''))!=='1')throw new RuntimeException('Confirmá que querés retirar y archivar el producto.');
    $pdo->prepare('UPDATE products SET status=? WHERE id=?')->execute([$newStatus,$id]);
@@ -242,7 +242,7 @@ if(!$product)$product=['name'=>'Nueva prenda','status'=>'draft','base_price'=>0,
 $hasPhoto=false;foreach($photos as $p){if(inyouStorageIsPath((string)$p['file_path'])){$hasPhoto=true;break;}}
 $available=0;foreach($variants as $v){if($v['is_active']&&($v['availability_mode']==='bajo_pedido'||(int)$v['stock_qty']>0))$available++;}
 $hasCollection=false;foreach($collections as $c){if((int)$c['id']===(int)($product['collection_id']??0)){$hasCollection=true;break;}}
-$readyToPublish=$hasPhoto&&(!$variants||$available>0)&&$hasCollection&&(int)($product['base_price']??0)>0;
+$readyToPublish=(!$variants||$available>0)&&$hasCollection&&(int)($product['base_price']??0)>0;
 
 ?>
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Editar <?=h($product['name']??'producto')?> · InYou</title><link rel="stylesheet" href="/admin/style.css"><link rel="stylesheet" href="/admin/fashion-admin.css?v=7">
@@ -322,7 +322,7 @@ $readyToPublish=$hasPhoto&&(!$variants||$available>0)&&$hasCollection&&(int)($pr
      <option value="draft" selected>Borrador · No visible en la tienda</option>
      <option value="active">Publicado · Visible en la tienda</option>
     </select>
-    <p class="hint" id="studio-publish-help">Podés guardar un borrador aunque todavía falten fotografías o stock. Para publicar, cargá una imagen. Los talles y colores son opcionales.</p>
+    <p class="hint" id="studio-publish-help">Podés guardar un borrador aunque todavía falten fotografías o stock. Las fotografías, talles y colores son opcionales.</p>
     <button type="submit" class="btn studio-submit" id="studio-submit">Guardar prenda</button>
     <p class="hint studio-save-note">Se guardarán los datos, fotografías, talles, colores, stock y estado en una sola operación.</p>
    </section>
@@ -332,7 +332,7 @@ $readyToPublish=$hasPhoto&&(!$variants||$available>0)&&$hasCollection&&(int)($pr
 </div>
 <script defer src="/admin/variant-builder.js?v=1"></script>
 <?php else:?>
-<div class="workspace-top"><div><div class="eyebrow">EDITAR PRODUCTO</div><h1><?=h($product['name']??'Producto')?></h1><p class="sub">Nombre, imágenes, talles, colores, stock y publicación. Todo en este editor.</p><span class="flag"><?=h($product['status']==='active'?'Publicado':'Borrador / no publicado')?></span><span class="flag <?=$hasPhoto?'good':''?>"><?=$hasPhoto?'Foto cargada':'Falta foto disponible'?></span><span class="flag <?=$available?'good':''?>"><?=$available?'Variantes disponibles: '.$available:($variants?'Sin variantes disponibles':'Producto simple')?></span></div><a class="btn light" href="/" target="_blank" rel="noopener">Ver tienda ↗</a></div>
+<div class="workspace-top"><div><div class="eyebrow">EDITAR PRODUCTO</div><h1><?=h($product['name']??'Producto')?></h1><p class="sub">Nombre, imágenes, talles, colores, stock y publicación. Todo en este editor.</p><span class="flag"><?=h($product['status']==='active'?'Publicado':'Borrador / no publicado')?></span><span class="flag <?=$hasPhoto?'good':''?>"><?=$hasPhoto?'Foto cargada':'Sin fotografía (opcional)'?></span><span class="flag <?=$available?'good':''?>"><?=$available?'Variantes disponibles: '.$available:($variants?'Sin variantes disponibles':'Producto simple')?></span></div><a class="btn light" href="/" target="_blank" rel="noopener">Ver tienda ↗</a></div>
 <?php if($error):?><div class="err"><?=h($error)?></div><?php endif;?><?php if($notice):?><div class="notice"><?=h($notice)?></div><?php endif;?>
 <div class="studio-editor-layout"><div class="studio-editor-primary">
 <nav class="quick-nav" aria-label="Navegar dentro del editor"><a href="#datos">Información</a><a href="#fotos">Fotografías</a><a href="#talles">Talles y stock</a><a href="#publicar">Publicación</a></nav>
@@ -360,7 +360,7 @@ $readyToPublish=$hasPhoto&&(!$variants||$available>0)&&$hasCollection&&(int)($pr
  <div class="status-overview"><span class="status-dot <?=($product['status']==='active')?'on':''?>"></span><div><strong><?=($product['status']==='active')?'Publicado':(($product['status']==='archived')?'Archivado':'Borrador')?></strong><small><?=($product['status']==='active')?'Visible para clientes':(($product['status']==='archived')?'Retirado del catálogo':'Solo visible en el administrador')?></small></div></div>
  <?php if($canEdit):?><div class="status-actions">
  <?php if($product['status']!=='active'):?>
- <form method="post"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="product_id" value="<?=$id?>"><input type="hidden" name="action" value="publish"><input type="hidden" name="status" value="active"><button class="btn status-publish" type="submit" <?=$readyToPublish?'':'disabled'?> title="<?=$readyToPublish?'Publicar ahora':'Completá foto, precio y colección; si hay variantes, una debe estar disponible'?>">✓ Publicar</button></form>
+ <form method="post"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="product_id" value="<?=$id?>"><input type="hidden" name="action" value="publish"><input type="hidden" name="status" value="active"><button class="btn status-publish" type="submit" <?=$readyToPublish?'':'disabled'?> title="<?=$readyToPublish?'Publicar ahora':'Completá precio y colección; si hay variantes, una debe estar disponible'?>">✓ Publicar</button></form>
  <?php else:?>
  <form method="post"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="product_id" value="<?=$id?>"><input type="hidden" name="action" value="publish"><input type="hidden" name="status" value="draft"><button class="btn light" type="submit">Pasar a borrador</button></form>
  <?php endif;?>
@@ -374,7 +374,7 @@ $readyToPublish=$hasPhoto&&(!$variants||$available>0)&&$hasCollection&&(int)($pr
  <?php endif;?>
  </div><?php endif;?>
  </div>
- <?php if($product['status']!=='active'&&!$readyToPublish):?><p class="status-requirement">Para publicar: <?php $missing=[];if(!$hasPhoto)$missing[]='agregar fotografía';if(!$hasCollection)$missing[]='elegir colección';if((int)$product['base_price']<=0)$missing[]='definir precio';if($variants&&!$available)$missing[]='activar un talle/color con stock';echo h(implode(' · ',$missing));?>. <a href="#talles">Revisar datos</a></p><?php endif;?>
+ <?php if($product['status']!=='active'&&!$readyToPublish):?><p class="status-requirement">Para publicar: <?php $missing=[];if(!$hasCollection)$missing[]='elegir colección';if((int)$product['base_price']<=0)$missing[]='definir precio';if($variants&&!$available)$missing[]='activar un talle/color con stock';echo h(implode(' · ',$missing));?>. <a href="#talles">Revisar datos</a></p><?php endif;?>
 <section class="block" id="publicar" style="background:#f9f7f4"><div class="section-head"><div><h2>Publicación</h2><p class="hint">Publicá la prenda desde aquí, sin volver al listado.</p></div><span class="flag <?=($product['status']==='active')?'good':''?>"><?=($product['status']==='active')?'Visible en la tienda':'No visible en la tienda'?></span></div>
 <?php if($product['status']!=='active'&&!$readyToPublish):?><p class="hint">Para publicar falta completar:</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
 <?php if((int)$product['base_price']<=0):?><a class="btn light small" href="#datos">Agregar precio</a><?php endif;?>
