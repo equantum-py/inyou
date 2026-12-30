@@ -21,12 +21,14 @@ function inyouRuntime(): string
 
 function inyouDatabaseConfig(): array
 {
+    $pgsql = inyouEnv('INY_DB_DRIVER') === 'pgsql';
+    $prefix = $pgsql ? 'INY_PG_' : 'INY_DB_';
     $envConfig = [
-        'host' => inyouEnv('INY_DB_HOST'),
-        'database' => inyouEnv('INY_DB_NAME'),
-        'username' => inyouEnv('INY_DB_USER'),
-        'password' => inyouEnv('INY_DB_PASSWORD'),
-        'port' => inyouEnv('INY_DB_PORT') ?? (inyouEnv('INY_DB_DRIVER') === 'pgsql' ? '5432' : '3306'),
+        'host' => inyouEnv($prefix . 'HOST'),
+        'database' => inyouEnv($prefix . 'NAME'),
+        'username' => inyouEnv($prefix . 'USER'),
+        'password' => getenv($prefix . 'PASSWORD') ?: null,
+        'port' => inyouEnv($prefix . 'PORT') ?? ($pgsql ? '5432' : '3306'),
     ];
 
     $required = ['host', 'database', 'username', 'password'];
@@ -40,7 +42,7 @@ function inyouDatabaseConfig(): array
         }
     }
 
-    if ($hasAnyEnv && !$hasAllEnv) {
+    if (($pgsql || $hasAnyEnv) && !$hasAllEnv) {
         throw new RuntimeException('La configuración de base de datos por variables de entorno está incompleta.');
     }
 

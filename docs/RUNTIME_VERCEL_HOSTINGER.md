@@ -10,7 +10,7 @@ Vercel usa `Dockerfile.vercel` para levantar PHP 8.3 + Apache + PDO MySQL y Post
 
 Usar la migración ya aplicada `restore_inyou_postgres_schema` en el proyecto `inyouecommerce`. El esquema es `inyou`. No ejecutar los scripts MySQL sobre PostgreSQL. La tabla `admin_sessions` debe existir antes de iniciar PHP.
 
-Configurar `INY_DB_DRIVER=pgsql` y las cinco variables de conexión que se enumeran abajo. Usar el host, puerto, base, usuario y contraseña de la conexión directa o del pooler en modo sesión de Supabase. El puerto predeterminado para PostgreSQL es 5432. Se exige TLS. Mantener la contraseña como secreto de servidor. Sin selector se conserva MySQL.
+Configurar `INY_DB_DRIVER=pgsql` y las variables independientes `INY_PG_HOST`, `INY_PG_PORT`, `INY_PG_NAME`, `INY_PG_USER` e `INY_PG_PASSWORD`. Usar el host, puerto, base, usuario y contraseña de la conexión directa o del pooler en modo sesión de Supabase. El puerto predeterminado para PostgreSQL es 5432. Se exige TLS. Mantener la contraseña como secreto de servidor. Sin selector se conserva MySQL.
 
 Storage usa un proyecto independiente. Conservar sus dos variables y comprobar el bucket `inyou-products` según [la guía de imágenes](IMAGENES_PERSISTENTES.md).
 
