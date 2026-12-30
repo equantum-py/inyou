@@ -15,7 +15,7 @@ function assertProductReady(PDO $pdo,int $id):void{
  if((int)$r['base_price']<=0)throw new RuntimeException('No podés publicar un producto sin precio válido.');
  if(!(int)$r['collections_ok'])throw new RuntimeException('No podés publicar un producto sin una colección activa.');
  if((int)$r['variants_total']>0&&!(int)$r['buyable_variants'])throw new RuntimeException('No podés publicar un producto sin al menos una variante disponible.');
- if(!(int)$r['images_ok'])throw new RuntimeException('No podés publicar un producto sin al menos una imagen.');
+
 }
 
 try{
