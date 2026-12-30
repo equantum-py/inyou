@@ -95,3 +95,12 @@ function inyouStorageFilter(PDO $pdo, string $column): string {
         SELECT 1 FROM storage.objects obj WHERE obj.bucket_id='inyou-products'
         AND obj.name=substr($column,10)))";
 }
+
+function inyouPhotoInsert(PDO $pdo): PDOStatement {
+    // La tabla recuperada también requiere image_path. Reutilizar el mismo parámetro.
+    if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'pgsql') {
+        return $pdo->prepare('INSERT INTO product_images (product_id,file_path,image_path,alt_text,is_primary,sort_order)
+            SELECT pid, path, path, alt, main_photo, pos FROM (SELECT CAST(? AS bigint) pid, CAST(? AS text) path, CAST(? AS text) alt, CAST(? AS smallint) main_photo, CAST(? AS integer) pos) photo');
+    }
+    return $pdo->prepare('INSERT INTO product_images (product_id,file_path,alt_text,is_primary,sort_order) VALUES (?,?,?,?,?)');
+}

@@ -96,7 +96,7 @@ try{
      $sku='INY-'.$id.'-'.strtoupper(bin2hex(random_bytes(5)));
      $addVariant->execute([$id,$v['size'],$sku,$v['color'],$v['price'],$v['stock'],$v['active'],$index]);
     }
-    $addPhoto=$pdo->prepare('INSERT INTO product_images (product_id,file_path,alt_text,is_primary,sort_order) VALUES (?,?,?,?,?)');
+    $addPhoto=inyouPhotoInsert($pdo);
     foreach($images as $index=>$photo){
      $path='supabase/products/p'.$id.'-'.bin2hex(random_bytes(16)).'.'.$photo['extension'];
      $bytes=file_get_contents($photo['tmp']);if($bytes===false)throw new RuntimeException('No se pudo leer una fotografía.');
@@ -206,7 +206,7 @@ try{
     $count=$pdo->prepare('SELECT COUNT(*) FROM product_images WHERE product_id=?' . inyouStorageFilter($pdo, 'file_path'));$count->execute([$id]);
     $primary=(int)$count->fetchColumn()===0?1:0;
     if(isset($_POST['primary'])){$primary=1;$pdo->prepare('UPDATE product_images SET is_primary=0 WHERE product_id=?')->execute([$id]);}
-    $q=$pdo->prepare('INSERT INTO product_images (product_id,file_path,alt_text,is_primary,sort_order) VALUES (?,?,?,?,?)');
+    $q=inyouPhotoInsert($pdo);
     $q->execute([$id,$path,mb_substr(trim((string)($_POST['alt_text']??'')),0,255),$primary,0]);
     $photoId=(int)$pdo->lastInsertId();$pdo->commit();
    }catch(Throwable $e){

@@ -36,3 +36,5 @@ PostgreSQL conserva las rutas. El dominio anterior de Storage devolvió NXDOMAIN
 Se creó el bucket público inyou-products con límite de 10 MiB por archivo JPG, PNG o WebP. Con INY_STORAGE_URL configurada, el backend exige INY_STORAGE_SECRET_KEY del mismo proyecto como secreto de Production. No reutiliza la clave anterior. La tienda y el editor de producto consultan storage.objects para excluir referencias rotas sin borrar filas. El manifiesto de rutas se guardó fuera del repositorio.
 
 Tras activar la clave y publicar, cargar primero los banners de escritorio y móvil en /admin/site-images.php. En /admin/product-workspace.php?product=5 subir las fotos reales de Remera Rosa, marcar la portada y comprobar cada URL pública. Repetir con los demás productos. No borrar los registros antiguos.
+
+El alta de fotos escribe la misma ruta en file_path e image_path en PostgreSQL. El editor, la biblioteca y el catálogo omiten archivos ausentes del bucket actual. La clave se valida mediante la primera carga autenticada.
