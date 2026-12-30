@@ -29,7 +29,7 @@ function inyouSiteImagePath(string $slot,string $device):string {
  return 'supabase/site/'.$slot.'-'.$device.'-'.bin2hex(random_bytes(16));
 }
 function inyouSiteImages(PDO $pdo):array {
- $rows=$pdo->query(inyouSettingsSql($pdo, "SELECT `key`,`value` FROM settings WHERE `key` LIKE 'site_img_%'"))->fetchAll(PDO::FETCH_KEY_PAIR);
+ $rows=$pdo->query(inyouSettingsSql($pdo, "SELECT `key`,`value` FROM settings WHERE `key` LIKE 'site_img_%'" . inyouStorageFilter($pdo, 'value')))->fetchAll(PDO::FETCH_KEY_PAIR);
  $result=[];
  foreach(inyouSiteSlots() as $slot=>$labels){
   foreach(['desktop','mobile'] as $device){
@@ -68,7 +68,7 @@ function inyouHeroImageKey(int $id,string $device):string {
 }
 function inyouHeroImages(PDO $pdo,bool $activeOnly=true):array {
  $slides=inyouHeroOrder($pdo);
- $stmt=$pdo->query(inyouSettingsSql($pdo, "SELECT `key`,`value` FROM settings WHERE `key` LIKE 'site_img_hero_%'"));
+ $stmt=$pdo->query(inyouSettingsSql($pdo, "SELECT `key`,`value` FROM settings WHERE `key` LIKE 'site_img_hero_%'" . inyouStorageFilter($pdo, 'value')));
  $paths=$stmt->fetchAll(PDO::FETCH_KEY_PAIR);
  $result=[];
  foreach($slides as $slide){

@@ -174,7 +174,7 @@ try{
     $ready=$pdo->prepare("SELECT p.base_price,
       (SELECT COUNT(*) FROM product_collections pc JOIN collections c ON c.id=pc.collection_id WHERE pc.product_id=p.id AND c.is_active=1) AS collections_ok,
       (SELECT COUNT(*) FROM product_variants v WHERE v.product_id=p.id AND v.is_active=1 AND (v.availability_mode='bajo_pedido' OR v.stock_qty>0)) AS variants_ok,
-      (SELECT COUNT(*) FROM product_images i WHERE i.product_id=p.id AND i.file_path LIKE 'supabase/products/%') AS images_ok
+      (SELECT COUNT(*) FROM product_images i WHERE i.product_id=p.id AND i.file_path LIKE 'supabase/products/%'" . inyouStorageFilter($pdo, 'i.file_path') . ") AS images_ok
       FROM products p WHERE p.id=?");
     $ready->execute([$id]);$checks=$ready->fetch();
     if(!$checks||(int)$checks['base_price']<=0)throw new RuntimeException('Antes de publicar, cargá un precio válido.');
@@ -203,7 +203,7 @@ try{
    inyouStorageUpload($path,$bytes,$mime);
    try{
     $pdo->beginTransaction();
-    $count=$pdo->prepare('SELECT COUNT(*) FROM product_images WHERE product_id=?');$count->execute([$id]);
+    $count=$pdo->prepare('SELECT COUNT(*) FROM product_images WHERE product_id=?' . inyouStorageFilter($pdo, 'file_path'));$count->execute([$id]);
     $primary=(int)$count->fetchColumn()===0?1:0;
     if(isset($_POST['primary'])){$primary=1;$pdo->prepare('UPDATE product_images SET is_primary=0 WHERE product_id=?')->execute([$id]);}
     $q=$pdo->prepare('INSERT INTO product_images (product_id,file_path,alt_text,is_primary,sort_order) VALUES (?,?,?,?,?)');
@@ -229,7 +229,7 @@ try{
  $sizes=$pdo->query('SELECT id,label FROM sizes WHERE is_active=1 ORDER BY sort_order,id')->fetchAll();
  $q=$pdo->prepare("SELECT pv.id,pv.sku,pv.color_name,pv.stock_qty,pv.price_override,pv.is_active,pv.availability_mode,COALESCE(s.label,'Único') size_label FROM product_variants pv LEFT JOIN sizes s ON s.id=pv.size_id WHERE pv.product_id=? ORDER BY pv.color_name,s.sort_order,pv.sort_order,pv.id");
  $q->execute([$id]);$variants=$q->fetchAll();
- $q=$pdo->prepare('SELECT id,file_path,alt_text,is_primary FROM product_images WHERE product_id=? ORDER BY is_primary DESC,sort_order,id');$q->execute([$id]);$photos=$q->fetchAll();
+ $q=$pdo->prepare('SELECT id,file_path,alt_text,is_primary FROM product_images WHERE product_id=?' . inyouStorageFilter($pdo, 'file_path') . ' ORDER BY is_primary DESC,sort_order,id');$q->execute([$id]);$photos=$q->fetchAll();
  if(isset($_GET['saved']))$notice='Cambios guardados.';
  if(isset($_GET['created']))$notice='Prenda creada como borrador. Ahora podés cargar fotos, talles y stock en esta misma pantalla.';
 }catch(Throwable $e){

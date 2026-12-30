@@ -1,7 +1,7 @@
 FROM php:8.3-apache
 
 RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev && docker-php-ext-install pdo_mysql pdo_pgsql
-RUN a2enmod rewrite headers expires
+RUN a2enmod rewrite headers expires && printf '%s\n' 'upload_max_filesize=10M' 'post_max_size=12M' > /usr/local/etc/php/conf.d/inyou-uploads.ini
 
 WORKDIR /var/www/html
 COPY . /var/www/html

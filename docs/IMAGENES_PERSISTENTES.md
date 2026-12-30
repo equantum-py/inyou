@@ -31,3 +31,8 @@
 
 ### Recuperación de imágenes tras la migración
 PostgreSQL conserva las rutas. El dominio anterior de Storage devolvió NXDOMAIN. No hay copias de las fotos de catálogo ni de los banners en los tres ZIP del historial de Git. Recuperar el proyecto anterior o importar los originales con sus rutas en el bucket de destino antes de cambiar las variables de Storage. Verificar ambas fotos de Remera Rosa y los banners de escritorio y móvil.
+
+### Recarga en inyouecommerce
+Se creó el bucket público inyou-products con límite de 10 MiB por archivo JPG, PNG o WebP. Con INY_STORAGE_URL configurada, el backend exige INY_STORAGE_SECRET_KEY del mismo proyecto como secreto de Production. No reutiliza la clave anterior. La tienda y el editor de producto consultan storage.objects para excluir referencias rotas sin borrar filas. El manifiesto de rutas se guardó fuera del repositorio.
+
+Tras activar la clave y publicar, cargar primero los banners de escritorio y móvil en /admin/site-images.php. En /admin/product-workspace.php?product=5 subir las fotos reales de Remera Rosa, marcar la portada y comprobar cada URL pública. Repetir con los demás productos. No borrar los registros antiguos.

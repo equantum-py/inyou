@@ -9,7 +9,7 @@ const INYOU_STORAGE_BUCKET = 'inyou-products';
 const INYOU_STORAGE_MAX_BYTES = 10 * 1024 * 1024;
 
 function inyouStorageUrl(): string {
-    $url = rtrim(trim((string)(getenv('INY_SUPABASE_URL') ?: '')), '/');
+    $url = rtrim(trim((string)(getenv('INY_STORAGE_URL') ?: getenv('INY_SUPABASE_URL') ?: '')), '/');
     if (!preg_match('~^https://[a-z0-9-]+\\.supabase\\.co$~D', $url)) {
         throw new RuntimeException('Falta configurar una URL válida de Supabase.');
     }
@@ -17,7 +17,7 @@ function inyouStorageUrl(): string {
 }
 
 function inyouStorageSecret(): string {
-    $key = trim((string)(getenv('INY_SUPABASE_SECRET_KEY') ?: ''));
+    $key = trim((string)(getenv(getenv('INY_STORAGE_URL') ? 'INY_STORAGE_SECRET_KEY' : 'INY_SUPABASE_SECRET_KEY') ?: ''));
     if (!str_starts_with($key, 'sb_secret_') || strlen($key) < 20) {
         throw new RuntimeException('La clave privada de Supabase no está configurada.');
     }
@@ -83,4 +83,15 @@ function inyouStorageDelete(string $path): void {
         error_log('InYou Supabase delete HTTP '.$status);
         throw new RuntimeException('No se pudo eliminar la fotografía de Supabase.');
     }
+}
+
+// El nuevo bucket comparte PostgreSQL con el catálogo. Omitir referencias sin archivo.
+function inyouStorageFilter(PDO $pdo, string $column): string {
+    if (!getenv('INY_STORAGE_URL') || $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'pgsql') return '';
+    if (!in_array($column, ['file_path','pi.file_path','i.file_path','value'], true)) {
+        throw new InvalidArgumentException('Columna de imagen inválida.');
+    }
+    return " AND ($column NOT LIKE 'supabase/%' OR EXISTS (
+        SELECT 1 FROM storage.objects obj WHERE obj.bucket_id='inyou-products'
+        AND obj.name=substr($column,10)))";
 }

@@ -75,9 +75,9 @@ try {
         $imageHasBlobs
         ? "SELECT pi.id,pi.file_path,pi.alt_text,CASE WHEN pb.image_id IS NULL THEN 0 ELSE 1 END stored_in_db
            FROM product_images pi LEFT JOIN product_image_blobs pb ON pb.image_id=pi.id
-           WHERE pi.product_id=? ORDER BY pi.is_primary DESC,pi.sort_order ASC,pi.id ASC"
+           WHERE pi.product_id=?" . inyouStorageFilter($pdo, 'pi.file_path') . " ORDER BY pi.is_primary DESC,pi.sort_order ASC,pi.id ASC"
         : "SELECT id,file_path,alt_text,0 stored_in_db FROM product_images
-           WHERE product_id=? ORDER BY is_primary DESC,sort_order ASC,id ASC"
+           WHERE product_id=?" . inyouStorageFilter($pdo, 'file_path') . " ORDER BY is_primary DESC,sort_order ASC,id ASC"
     );
 
     $payload = [];
