@@ -129,6 +129,7 @@ function adminMenuItems():array{
         ['href'=>'/admin/products.php','label'=>'Mis prendas'],
         ['href'=>'/admin/products.php?estado=archived','label'=>'Archivados'],
         ['href'=>'/admin/collections.php','label'=>'Colecciones'],
+        ['href'=>'/admin/home-sections.php','label'=>'Página de inicio'],
         ['href'=>'/admin/inventory.php','label'=>'Stock y talles'],
         ['href'=>'/admin/media.php','label'=>'Fotografías'],
         ['href'=>'/admin/site-images.php','label'=>'Banners e imágenes'],
