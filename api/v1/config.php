@@ -7,8 +7,15 @@ header('Cache-Control: no-store, max-age=0');
 
 try{
     $pdo=inyouDb();
-    $rows=$pdo->query(inyouSettingsSql($pdo, "SELECT `key`,`value` FROM settings WHERE `key` IN ('whatsapp_phone','whatsapp_enabled','store_ready','currency')"))->fetchAll(PDO::FETCH_KEY_PAIR);
+    $rows=$pdo->query(inyouSettingsSql($pdo, "SELECT `key`,`value` FROM settings WHERE `key` IN ('whatsapp_phone','whatsapp_enabled','store_ready','currency','home_sections')"))->fetchAll(PDO::FETCH_KEY_PAIR);
+    $sections=json_decode($rows['home_sections']??'null',true);
+    if(is_array($sections)){
+      $names=$pdo->query('SELECT id,name FROM collections WHERE is_active=1')->fetchAll(PDO::FETCH_KEY_PAIR);
+      $sections=array_values(array_filter($sections,static fn($s)=>!empty($s['enabled'])&&((int)$s['collection']===0||isset($names[$s['collection']]))));
+      foreach($sections as &$s){$s['collectionName']=(int)$s['collection']===0?'':$names[$s['collection']];}unset($s);
+    }
     echo json_encode([
+        'homeSections'=>$sections,
         'whatsappPhone'=>(string)($rows['whatsapp_phone']??''),
         'whatsappEnabled'=>(string)($rows['whatsapp_enabled']??'0')==='1',
         'currency'=>(string)($rows['currency']??'PYG'),
