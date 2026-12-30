@@ -218,3 +218,25 @@ body{accent-color:var(--brand-primary)}
 @media(prefers-reduced-motion:reduce){
  .hero .hero-media.hero-has-carousel .inyou-carousel-slide{transition:none!important}
 }
+
+.home-v2 .notice.promo-bar{display:flex;align-items:center;gap:14px;min-height:36px;padding:0 clamp(12px,4vw,72px);font-size:12px;letter-spacing:.05em}
+.promo-social{display:flex;align-items:center;gap:13px}
+.promo-social svg{display:block;width:17px;height:17px}
+.promo-window{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.promo-track{display:flex;width:max-content;animation:promo-scroll 15s linear infinite}
+.promo-track span{display:flex;align-items:center;gap:18px;white-space:nowrap;padding-inline:clamp(24px,5vw,100px)}
+.promo-track b{color:#ffc79f}
+.promo-track.is-paused,.promo-window:hover .promo-track{animation-play-state:paused}
+.promo-bar .promo-toggle{background:none;border:0;color:inherit;font-size:13px;width:28px;height:34px;padding:0;cursor:pointer}
+@keyframes promo-scroll{to{transform:translateX(-12.5%)}}
+@media(max-width:600px){
+ .home-v2 .notice.promo-bar{padding:0 8px;gap:6px;font-size:11px}
+ .promo-social{gap:9px}
+ .promo-social svg{width:15px;height:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ .promo-track{animation:none;width:auto;justify-content:center}
+ .promo-track span{white-space:normal;padding:3px 8px;display:block}
+ .promo-track b,.promo-track span[aria-hidden],.promo-bar .promo-toggle{display:none}
+}
+.promo-social a{color:inherit}.promo-social a[href]:hover{color:#ffc79f}

@@ -10,16 +10,26 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="e05-mobile.css" />
   <link rel="stylesheet" href="e05-catalog.css" />
-  <link rel="stylesheet" href="inyou-brand.css?v=5" />
+  <link rel="stylesheet" href="inyou-brand.css?v=6" />
   <link rel="stylesheet" href="inyou-home.css?v=2" />
   <script defer src="/hero-carousel.js?v=2"></script>
   <script defer src="/site-images.js?v=5"></script>
-  <script type="module" src="app.js?v=home-v3"></script>
+  <script type="module" src="app.js?v=home-v4"></script>
   <script type="module" src="e05-variants.js"></script>
 </head>
 <body class="home-v2">
   <a class="skip-link" href="#destacados" data-quick="Todos">Saltar al catálogo</a>
-  <div class="notice" id="notice">EN PREPARACIÓN · Sitio todavía no habilitado para ventas</div>
+  <div class="notice promo-bar" id="notice">
+    <div class="promo-social" role="group" aria-label="Redes sociales">
+      <a data-social="TikTok" target="_blank" rel="noopener noreferrer"><svg role="img" aria-label="TikTok" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2h4c.3 3 2 4.9 5 5.2v4a10 10 0 0 1-5-1.6v6a7 7 0 1 1-8-6.9v4.1a3 3 0 1 0 4 2.8Z"/></svg></a>
+      <a data-social="Facebook" target="_blank" rel="noopener noreferrer"><svg role="img" aria-label="Facebook" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H8v-3h2.4V9.7c0-2.6 1.5-4 3.9-4l2.3.2v2.6h-1.4c-1.3 0-1.6.8-1.6 1.6V12h2.9l-.5 3h-2.4v6.9A10 10 0 0 0 22 12Z"/></svg></a>
+      <a data-social="Instagram" target="_blank" rel="noopener noreferrer"><svg role="img" aria-label="Instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.6" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+    </div>
+    <div class="promo-window">
+      <div class="promo-track"><span>DELIVERY GRATIS <b aria-hidden="true">✦</b> Consultá la cobertura en tu zona</span></div>
+    </div>
+    <button type="button" class="promo-toggle" aria-label="Pausar anuncio" hidden>Ⅱ</button>
+  </div>
 
   <header class="site-header">
     <div class="header-inner container">

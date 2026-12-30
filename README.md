@@ -125,3 +125,6 @@ Rediseño aislado en `index.html` y `inyou-home.css`: header de una fila, banner
 
 ### Home V2.1
 Refinamiento de encabezado, categorías, campañas, pie de página y sección de marca. Novedades muestra únicamente artículos con referencia de imagen; si no existen, ofrece acceso compacto al catálogo completo. No se modifican imágenes administradas, datos ni ventas. Pendiente cargar fotografías originales diferenciadas y validar visualmente en dispositivos.
+
+### Barra promocional de inicio
+En `index.html`, editar el mensaje de `.promo-track` y agregar el atributo `href` a cada etiqueta `a` con `data-social` para activar los perfiles oficiales. Los iconos permanecen visibles sin enlace hasta entonces. La barra admite pausa y movimiento reducido. El anuncio no modifica las tarifas ni la habilitación de ventas.

@@ -165,6 +165,20 @@ function searchProducts(term){const q=normalizeText(term).trim();if(!q)return[];
 function renderSearch(term){const box=qs('#searchSuggestions');if(!box)return;const items=searchProducts(term);box.replaceChildren();if(!term.trim()){box.append(node('p','','Probá buscar “remera”, “floral”, “mujer” o “kepi”.'));return}if(!items.length){box.append(node('p','','No encontramos productos con esa búsqueda.'));return}for(const p of items){const row=node('button','search-result');row.type='button';let thumb;if(p.image){thumb=node('img');thumb.src=p.image;thumb.alt=''}else thumb=node('div','product-placeholder','');const text=node('div');text.append(node('strong','',p.name),node('div','product-facts',[p.collection,p.para].filter(Boolean).join(' · ')));const range=productPriceRange(p);row.append(thumb,text,node('span','',range.min===range.max?money(range.min):`Desde ${money(range.min)}`));row.addEventListener('click',()=>{clearFilters();catalogExpanded=true;activeFilter=p.collection||'Todas';activeType=p.tipo||'Todos';activeAudience=p.para||'Todos';closeSearch();renderCatalog();scrollToProducts()});box.append(row)}}
 
 async function load(){
+  if(!demo){
+    const track=qs('.promo-track'), toggle=qs('.promo-toggle');
+    for(let i=0;i<7;i++){
+      const copy=track.firstElementChild.cloneNode(true);
+      copy.setAttribute('aria-hidden','true');
+      track.append(copy);
+    }
+    toggle.hidden=false;
+    toggle.addEventListener('click',()=>{
+      const paused=track.classList.toggle('is-paused');
+      toggle.textContent=paused?'▶':'Ⅱ';
+      toggle.setAttribute('aria-label',paused?'Reanudar anuncio':'Pausar anuncio');
+    });
+  }
   qs('#year').textContent=new Date().getFullYear();favorites=readFavorites();renderFavoriteCount();if(demo){qs('#demoBanner').hidden=false;qs('#notice').textContent='VISTA DE COLECCIÓN · Artículos ilustrativos · Sin ventas habilitadas'}
   try{const catalogUrl=demo?'./data/catalog.demo.json':'./api/v1/products.php';const configUrl=demo?'./data/config.json':'./api/v1/config.php';const [configRes,catalogRes]=await Promise.all([fetch(configUrl,{cache:'no-store',headers:{Accept:'application/json'}}),fetch(catalogUrl,{cache:'no-store',headers:{Accept:'application/json'}})]);if(!configRes.ok)throw new Error('No fue posible leer la configuración.');if(!catalogRes.ok)throw new Error('No fue posible cargar el catálogo.');config=await configRes.json();catalog=normalizeCatalog(await catalogRes.json());cart=cleanCart(readCart(),catalog);writeCart()}catch(e){console.error(e);toast('No se pudo cargar el catálogo.');catalog=[];cart=[]}
   populateVariantFilters();renderCatalog();renderCart();renderFavorites();
