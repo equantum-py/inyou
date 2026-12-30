@@ -17,27 +17,47 @@
   <script type="module" src="app.js?v=home-v5"></script>
   <script type="module" src="e05-variants.js"></script>
 <style>
-.home-v2 .header-inner{height:auto;min-height:70px;grid-template-columns:1fr minmax(260px,620px) 1fr;grid-template-rows:64px auto;gap:0 18px}
-.home-v2 .header-inner>.wordmark{grid-column:1;grid-row:1;justify-self:start}
-.home-v2 .header-inner>.header-actions{grid-column:3;grid-row:1;justify-self:end}
-.home-v2 .header-inner>.desktop-nav{grid-column:1/-1;grid-row:2;justify-self:center;gap:32px}
-.home-v2 .desktop-nav a,.home-v2 .desktop-nav button{padding:9px 0 12px}
-.home-v2 .header-inner>.header-search,.home-v2 .header-inner>.header-search[hidden]{display:block!important;position:relative;inset:auto;grid-column:2;grid-row:1;background:none;z-index:45;min-width:0}
-.home-v2 .header-search .search-shell{margin:0;max-width:none;border:0;background:none;overflow:visible;border-radius:0}
-.home-v2 .header-search .search-top{display:flex;gap:10px;padding:0 14px;height:43px;border:1px solid #d9cec5;border-radius:6px;background:#fffdf9;color:#70081e}
-.home-v2 .header-search .search-top:focus-within{border-color:#70081e}
-.home-v2 .header-search .search-top input{min-width:0;width:100%;padding:0;font-size:14px;background:transparent;color:#191716}
+.home-v2 .header-inner{height:76px;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
+.home-v2 .header-inner>.wordmark{justify-self:start}
+.home-v2 .header-inner>.header-actions{justify-self:end}
+.home-v2 .header-inner>.desktop-nav{justify-self:center;gap:28px}
+.home-v2 .style-discovery{padding:8px 0 16px}
+.style-search-row{display:grid;grid-template-columns:180px minmax(0,1fr);align-items:center;gap:24px;max-width:1120px;margin:auto}
+.style-heading{font:30px/1.05 Georgia,serif;color:#201b18;position:relative}
+.style-heading em{display:block;font-style:normal;color:#70081e;font-weight:600}
+.style-heading:after{content:"";display:block;width:100px;height:5px;border-top:2px solid #ef8b39;border-radius:50%;transform:rotate(-5deg);margin-top:6px}
+.home-v2 .style-discovery .header-search,.home-v2 .style-discovery .header-search[hidden]{display:block!important;position:relative;inset:auto;background:transparent;z-index:45;min-width:0}
+.home-v2 .header-search:before{content:"";position:absolute;inset:-15px -12px;background:linear-gradient(105deg,transparent,#d9a6a54d 20%,#d9a6a56b 80%,transparent);transform:rotate(-2deg);border-radius:48% 18% 45% 12%;pointer-events:none}
+.home-v2 .header-search .search-shell{position:relative;margin:0;max-width:none;border:0;background:none;overflow:visible;border-radius:0}
+.home-v2 .header-search .search-top{display:flex;gap:12px;padding:5px 6px 5px 20px;height:56px;border:1px solid #d7b4b4;border-radius:40px;background:#fffdf9;color:#70081e;box-shadow:0 3px 12px #70081e0b}
+.home-v2 .header-search .search-top input{min-width:0;width:100%;padding:0;font-size:15px;background:transparent;color:#191716}
 .home-v2 .header-search #closeSearch{display:none}
-.home-v2 .header-search .search-suggestions{display:none;position:absolute;top:calc(100% + 5px);left:0;right:0;background:#fffdf9;border:1px solid #eae1d9;border-radius:6px;box-shadow:0 8px 24px #0002;padding:12px;max-height:55vh;overflow:auto;font-size:13px}
+.home-v2 .header-search #styleSearchSubmit{background:#70081e;color:white;border:0;border-radius:30px;padding:0 24px;height:44px;font-size:14px;white-space:nowrap}
+.home-v2 .header-search .search-suggestions{display:none;position:absolute;top:calc(100% + 5px);left:0;right:0;background:#fffdf9;border:1px solid #eae1d9;border-radius:8px;box-shadow:0 8px 24px #0002;padding:12px;max-height:45vh;overflow:auto;font-size:13px}
 .home-v2 .header-search:not([hidden]):focus-within .search-suggestions{display:block}
-html:has(.home-v2){scroll-padding-top:125px}
+.style-chips{display:flex;justify-content:center;gap:12px;margin:15px auto 0;overflow-x:auto;scrollbar-width:none}
+.style-chips button{display:flex;align-items:center;gap:8px;white-space:nowrap;background:transparent;border:1px solid #e5d5d0;border-radius:30px;padding:8px 16px;font-size:13px;color:#241d1b}
+.style-chips svg{width:21px;height:21px;color:#70081e}
+.style-chips button:hover{background:#f0e1dd}
+html:has(.home-v2){scroll-padding-top:220px}
 @media(max-width:900px){
-.home-v2 .header-inner{grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:56px auto;gap:0 5px;padding-bottom:9px}
-.home-v2 .header-inner>.menu-button{grid-column:1;grid-row:1}
-.home-v2 .header-inner>.wordmark{grid-column:2;grid-row:1}
-.home-v2 .header-inner>.header-search,.home-v2 .header-inner>.header-search[hidden]{grid-column:1/-1;grid-row:2}
+.home-v2 .header-inner{height:56px;grid-template-columns:40px minmax(0,1fr) auto;gap:5px}
+.home-v2 .header-inner>.wordmark{justify-self:center}
 .home-v2 .header-inner>.desktop-nav{display:none}
-.home-v2 .header-search .search-top{height:40px}
+.home-v2 .header-inner .favorites-header{display:inline-flex}
+.home-v2 .style-discovery{padding:6px 0 10px}
+.style-search-row{grid-template-columns:1fr;gap:9px}
+.style-heading{text-align:center;font-size:23px}
+.style-heading em{display:inline}
+.style-heading:after{width:70px;margin:2px auto 0}
+.home-v2 .header-search:before{display:none}
+.home-v2 .header-search .search-top{height:44px;padding:3px 4px 3px 13px}
+.home-v2 .header-search #styleSearchSubmit{height:36px;width:36px;padding:0;font-size:18px}
+.home-v2 .header-search #styleSearchSubmit span{display:none}
+.style-chips{justify-content:flex-start;gap:8px;margin-top:10px}
+.style-chips button{flex:0 0 calc((100% - 24px)/4);flex-direction:column;gap:4px;border:0;padding:0;font-size:11px}
+.style-chips svg{width:38px;height:38px;padding:8px;border:1px solid #eadbd6;border-radius:50%;background:#f5ece8}
+html:has(.home-v2){scroll-padding-top:220px}
 }
 </style>
 </head>
@@ -59,7 +79,7 @@ html:has(.home-v2){scroll-padding-top:125px}
     <div class="header-inner container">
       <button class="menu-button" type="button" id="openMenu" aria-label="Abrir menú"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <a class="wordmark" href="#inicio" aria-label="InYou, ir al inicio"><img class="brand-isotype" src="/assets/inyou-logo-horizontal.svg" alt="InYou" width="175" height="88"></a>
-      <div class="search-panel header-search" id="searchPanel" hidden><div class="search-shell"><div class="search-top"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="smartSearch" type="search" aria-label="Buscar productos" placeholder="¿Qué estás buscando?" autocomplete="off"><button id="closeSearch">×</button></div><div id="searchSuggestions" class="search-suggestions"><p>Probá buscar “remera”, “floral”, “mujer” o “kepi”.</p></div></div></div>
+      
       <nav class="desktop-nav" aria-label="Navegación principal">
         <a href="#destacados" data-audience-link="Mujer">Mujer</a><a href="#destacados" data-audience-link="Hombre">Hombre</a><a href="#destacados" data-audience-link="Unisex">Unisex</a><button type="button" data-type-quick="kepi">Kepis</button><a href="#colecciones">Colecciones</a>
       </nav>
@@ -68,6 +88,7 @@ html:has(.home-v2){scroll-padding-top:125px}
         <button class="icon-action cart-icon" type="button" id="openCart" aria-label="Abrir carrito"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Zm4 1V6a3 3 0 0 1 6 0v3"/></svg><span id="cartCount" class="mini-count">0</span></button>
       </div>
     </div>
+  <section class="style-discovery container" aria-label="Encontrá tu estilo"><div class="style-search-row"><div class="style-heading">Encontrá <em>tu estilo</em></div><div class="search-panel header-search" id="searchPanel" hidden><div class="search-shell"><div class="search-top"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="smartSearch" type="search" aria-label="Buscar productos" placeholder="¿Qué vas a vestir hoy?" autocomplete="off"><button id="styleSearchSubmit" type="button"><span>Buscar</span> →</button><button id="closeSearch" type="button" hidden>×</button></div><div id="searchSuggestions" class="search-suggestions"><p>Probá buscar “remera”, “floral”, “mujer” o “kepi”.</p></div></div></div></div><div class="style-chips"><button type="button" data-quick="Todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 22c-5 0-8-3-8-7 0-3 2-5 4-7 0 3 2 4 2 4 3-4 3-7 3-10 5 5 7 9 7 13 0 4-3 7-8 7Z"/></svg><span>Novedades</span></button><button type="button" class="collection-card-link" data-filter="Esenciales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 12 9-9h8v8l-9 10Z"/><circle cx="16" cy="7" r="1"/></svg><span>Básicos</span></button><button type="button" data-quick="Todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 9C5-1 2 9 9 12c-10 7 0 10 3 3 7 10 10 0 3-3 10-7 0-10-3-3Z"/></svg><span>Primavera / Verano</span></button><button type="button" data-type-quick="kepi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 15a9 9 0 0 1 18 0v2H3Zm10 2c5 0 9 1 9 3H8"/></svg><span>Kepis</span></button><button type="button" data-quick="Todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></svg><span>Explorar todo</span></button></div></section>
   </header>
 
   <main>
@@ -181,7 +202,7 @@ html:has(.home-v2){scroll-padding-top:125px}
   <div class="drawer-backdrop" id="backdrop" hidden></div>
   <aside class="drawer" id="cartDrawer" aria-modal="true" aria-hidden="true" role="dialog" aria-label="Carrito" tabindex="-1" inert><div class="drawer-heading"><div><span class="section-kicker">TU SELECCIÓN</span><h2>Mi carrito</h2></div><button id="closeCart" class="icon-button">×</button></div><div id="cartItems" class="cart-items"></div><div class="drawer-footer"><div class="subtotal"><span>Subtotal estimado</span><strong id="cartSubtotal">G. 0</strong></div><p>Delivery disponible. El envío y pago se confirman por WhatsApp.</p><button class="checkout" id="checkout" disabled>Consultar por WhatsApp ↗</button><p id="checkoutReason"></p></div></aside>
 <script>
-(()=>{const panel=document.getElementById('searchPanel'),input=document.getElementById('smartSearch');if(!panel||!input)return;input.addEventListener('focus',()=>{panel.hidden=false});input.addEventListener('input',()=>{panel.hidden=false});panel.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.hidden=true;input.blur()}});document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target))panel.hidden=true});})();
+(()=>{const panel=document.getElementById('searchPanel'),input=document.getElementById('smartSearch');if(!panel||!input)return;input.addEventListener('focus',()=>{panel.hidden=false});document.getElementById('styleSearchSubmit')?.addEventListener('click',()=>{panel.hidden=false;input.focus();input.dispatchEvent(new Event('input',{bubbles:true}))});input.addEventListener('input',()=>{panel.hidden=false});panel.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.hidden=true;input.blur()}});document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target))panel.hidden=true});})();
 </script>
 </body>
 </html>
