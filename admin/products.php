@@ -7,14 +7,14 @@ $canEdit=canManageCatalog();$error='';$notice='';$items=[];$product=null;$collec
 function productSlug(string $name):string{$s=iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$name);if($s===false)$s=$name;$s=strtolower($s);$s=preg_replace('/[^a-z0-9]+/','-',$s);$s=trim((string)$s,'-');return substr($s!==''?$s:'producto',0,130);}
 function positiveInt($v,int $max=999999999999):int{$s=trim((string)$v);if(!preg_match('/^\d+$/',$s))throw new RuntimeException('Ingresá un número válido.');$n=(int)$s;if($n<0||$n>$max)throw new RuntimeException('Valor fuera de rango.');return $n;}
 function assertProductReady(PDO $pdo,int $id):void{
- $q=$pdo->prepare("SELECT p.base_price,
+ $q=$pdo->prepare("SELECT p.base_price, (SELECT COUNT(*) FROM product_variants v WHERE v.product_id=p.id) variants_total,
  (SELECT COUNT(*) FROM product_collections pc JOIN collections c ON c.id=pc.collection_id WHERE pc.product_id=p.id AND c.is_active=1) collections_ok,
  (SELECT COUNT(*) FROM product_variants pv WHERE pv.product_id=p.id AND pv.is_active=1 AND (pv.availability_mode='bajo_pedido' OR pv.stock_qty>0)) buyable_variants,
  (SELECT COUNT(*) FROM product_images pi WHERE pi.product_id=p.id) images_ok
  FROM products p WHERE p.id=?");$q->execute([$id]);$r=$q->fetch();if(!$r)throw new RuntimeException('Producto no encontrado.');
  if((int)$r['base_price']<=0)throw new RuntimeException('No podés publicar un producto sin precio válido.');
  if(!(int)$r['collections_ok'])throw new RuntimeException('No podés publicar un producto sin una colección activa.');
- if(!(int)$r['buyable_variants'])throw new RuntimeException('No podés publicar un producto sin al menos una variante disponible.');
+ if((int)$r['variants_total']>0&&!(int)$r['buyable_variants'])throw new RuntimeException('No podés publicar un producto sin al menos una variante disponible.');
  if(!(int)$r['images_ok'])throw new RuntimeException('No podés publicar un producto sin al menos una imagen.');
 }
 
@@ -93,7 +93,7 @@ try{
 <?php if($items):?><div class="fashion-product-grid"><?php foreach($items as $i):?>
 <article class="fashion-product-card"><a class="fashion-card-photo" href="/admin/product-workspace.php?product=<?=(int)$i['id']?>" aria-label="Editar <?=h($i['name'])?>"><?php $cover=(string)($i['cover_path']??'');$coverUrl=inyouStorageIsPath($cover)?inyouStoragePublicUrl($cover):'';if($coverUrl):?><img src="<?=h($coverUrl)?>" alt="<?=h($i['name'])?>" loading="lazy"><?php else:?><span class="fashion-no-photo"><span aria-hidden="true">◇</span> Sin fotografía</span><?php endif;?></a><span class="fashion-card-status <?=h((string)$i['status'])?>"><?=h($i['status']==='active'?'Publicado':($i['status']==='archived'?'Archivado':'Borrador'))?></span>
 <div class="fashion-card-content"><div class="fashion-card-collection"><?=h((string)($i['collection_name']??'Sin colección'))?> <?=!empty($i['featured'])?'· ★ Destacado':''?></div><h3><a href="/admin/product-workspace.php?product=<?=(int)$i['id']?>"><?=h($i['name'])?></a></h3><div class="fashion-card-price">G. <?=h(number_format((float)$i['base_price'],0,',','.'))?></div><div class="fashion-card-facts"><span><?=h((string)$i['audience'])?></span><span><?=(int)$i['variant_count']?> variantes</span><span><?=(int)$i['image_count']?> fotos</span></div>
-<?php if((int)$i['buyable_count']===0):?><p class="fashion-card-warning">Falta stock disponible para publicar</p><?php else:?><p class="fashion-card-good"><?=(int)$i['buyable_count']?> variantes disponibles</p><?php endif;?>
+<?php if((int)$i['variant_count']===0):?><p class="fashion-card-good">Producto simple</p><?php elseif((int)$i['buyable_count']===0):?><p class="fashion-card-warning">Falta stock disponible para publicar</p><?php else:?><p class="fashion-card-good"><?=(int)$i['buyable_count']?> variantes disponibles</p><?php endif;?>
 <div class="fashion-card-actions"><a class="fashion-edit-action" href="/admin/product-workspace.php?product=<?=(int)$i['id']?>">Editar prenda →</a><?php if($canEdit):?><form method="post"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="action" value="status"><input type="hidden" name="id" value="<?=(int)$i['id']?>"><select name="status" aria-label="Estado de <?=h($i['name'])?>"><option value="draft" <?=$i['status']==='draft'?'selected':''?>>Borrador</option><option value="active" <?=$i['status']==='active'?'selected':''?>>Publicado</option><option value="archived" <?=$i['status']==='archived'?'selected':''?>>Archivado</option></select><button type="submit">Aplicar</button></form>
 <?php if($i['status']!=='archived'):?>
 <form method="post" class="fashion-delete-form" onsubmit="return confirm('¿Eliminar esta prenda del catálogo? Dejará de verse en la tienda y podrás recuperarla desde Archivados. Se conservarán las fotos y el stock.')">
