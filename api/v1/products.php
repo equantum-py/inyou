@@ -4,6 +4,8 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/lib/database.php';
 require_once dirname(__DIR__, 2) . '/lib/inyou-storage.php';
 
+require_once dirname(__DIR__, 2) . '/lib/collection-rules.php';
+
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, max-age=0');
 header('X-Content-Type-Options: nosniff');
@@ -80,11 +82,15 @@ try {
            WHERE product_id=?" . inyouStorageFilter($pdo, 'file_path') . " ORDER BY is_primary DESC,sort_order ASC,id ASC"
     );
 
-    $membershipStmt=$pdo->prepare('SELECT c.name FROM product_collections pc JOIN collections c ON c.id=pc.collection_id WHERE pc.product_id=? AND c.is_active=1 ORDER BY pc.sort_order,c.sort_order,c.id');
+    $membershipStmt=$pdo->prepare('SELECT c.id FROM product_collections pc JOIN collections c ON c.id=pc.collection_id WHERE pc.product_id=? AND c.is_active=1 ORDER BY pc.sort_order,c.sort_order,c.id');
+    $rules=inyouCollectionRules($pdo);
+    $activeCollections=$pdo->query('SELECT id,name FROM collections WHERE is_active=1 ORDER BY sort_order,id')->fetchAll();
     $payload = [];
 
     foreach ($products as $product) {
-        $collection = trim((string)($product['collection_name'] ?? ''));
+        $membershipStmt->execute([(int)$product['id']]);
+        $memberships=inyouMemberships($product,$activeCollections,array_map('intval',$membershipStmt->fetchAll(PDO::FETCH_COLUMN)),$rules);
+        $collection=$memberships[0]??'';
         if ($collection === '') {
             error_log('InYou catalog: active product without active collection, id=' . (int)$product['id']);
             continue;
@@ -154,8 +160,6 @@ try {
             ];
         }
 
-        $membershipStmt->execute([(int)$product['id']]);
-        $memberships=$membershipStmt->fetchAll(PDO::FETCH_COLUMN);
         $payload[] = [
             'id' => substr($slug, 0, 60),
             'name' => mb_substr((string)$product['name'], 0, 100),
