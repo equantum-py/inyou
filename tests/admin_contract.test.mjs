@@ -43,7 +43,8 @@ test('imágenes validan MIME, tamaño y protegen última imagen publicada', () =
   assert.match(images, /image\/jpeg/);
   assert.match(images, /image\/png/);
   assert.match(images, /image\/webp/);
-  assert.match(images, /5\*1024\*1024/);
+  assert.match(images, />INYOU_STORAGE_MAX_BYTES/);
+  assert.match(read('../lib/inyou-storage.php'), /INYOU_STORAGE_MAX_BYTES = 10 \* 1024 \* 1024/);
   assert.match(images, /última imagen/);
 });
 

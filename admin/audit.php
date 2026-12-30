@@ -49,7 +49,7 @@ function auditActionLabel(string $action):string{
 try{
     $pdo=db();
     $cols=[];
-    $q=$pdo->query("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='admin_audit_log'");
+    $q=$pdo->query("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=" . ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'pgsql' ? 'current_schema()' : 'DATABASE()') . " AND TABLE_NAME='admin_audit_log'");
     foreach($q->fetchAll(PDO::FETCH_COLUMN) as $col)$cols[(string)$col]=true;
 
     $hasActor=isset($cols['admin_user_id']);

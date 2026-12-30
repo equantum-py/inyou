@@ -26,7 +26,7 @@ function inyouDatabaseConfig(): array
         'database' => inyouEnv('INY_DB_NAME'),
         'username' => inyouEnv('INY_DB_USER'),
         'password' => inyouEnv('INY_DB_PASSWORD'),
-        'port' => inyouEnv('INY_DB_PORT') ?? '3306',
+        'port' => inyouEnv('INY_DB_PORT') ?? (inyouEnv('INY_DB_DRIVER') === 'pgsql' ? '5432' : '3306'),
     ];
 
     $required = ['host', 'database', 'username', 'password'];
@@ -41,7 +41,7 @@ function inyouDatabaseConfig(): array
     }
 
     if ($hasAnyEnv && !$hasAllEnv) {
-        throw new RuntimeException('La configuración MySQL por variables de entorno está incompleta.');
+        throw new RuntimeException('La configuración de base de datos por variables de entorno está incompleta.');
     }
 
     if ($hasAllEnv) {
@@ -76,10 +76,15 @@ function inyouDatabaseConfig(): array
 function inyouDb(): PDO
 {
     $config = inyouDatabaseConfig();
-    $port = preg_match('/^\d{1,5}$/', (string)$config['port']) ? (string)$config['port'] : '3306';
-
-    return new PDO(
-        'mysql:host=' . $config['host'] . ';port=' . $port . ';dbname=' . $config['database'] . ';charset=utf8mb4',
+    $driver = inyouEnv('INY_DB_DRIVER') ?? 'mysql';
+    $port = filter_var($config['port'], FILTER_VALIDATE_INT, ['options'=>['min_range'=>1,'max_range'=>65535]]);
+    if (!$port || !in_array($driver, ['mysql','pgsql'], true)) {
+        throw new RuntimeException('Motor o puerto de base de datos inválido.');
+    }
+    $dsn = $driver . ':host=' . $config['host'] . ';port=' . $port . ';dbname=' . $config['database'];
+    $dsn .= $driver === 'pgsql' ? ';sslmode=require' : ';charset=utf8mb4';
+    $pdo = new PDO(
+        $dsn,
         $config['username'],
         $config['password'],
         [
@@ -88,5 +93,21 @@ function inyouDb(): PDO
             PDO::ATTR_EMULATE_PREPARES => false,
             PDO::ATTR_TIMEOUT => 5,
         ]
+    );
+    if ($driver === 'pgsql') {
+        $pdo->exec('SET search_path TO inyou');
+    }
+    return $pdo;
+}
+
+function inyouSettingsSql(PDO $pdo, string $sql): string
+{
+    if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'pgsql') {
+        return $sql;
+    }
+    return str_replace(
+        ['ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)', '`'],
+        ['ON CONFLICT ("key") DO UPDATE SET "value"=EXCLUDED."value"', '"'],
+        $sql
     );
 }

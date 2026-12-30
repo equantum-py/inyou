@@ -29,7 +29,7 @@ function inyouSiteImagePath(string $slot,string $device):string {
  return 'supabase/site/'.$slot.'-'.$device.'-'.bin2hex(random_bytes(16));
 }
 function inyouSiteImages(PDO $pdo):array {
- $rows=$pdo->query("SELECT `key`,`value` FROM settings WHERE `key` LIKE 'site_img_%'")->fetchAll(PDO::FETCH_KEY_PAIR);
+ $rows=$pdo->query(inyouSettingsSql($pdo, "SELECT `key`,`value` FROM settings WHERE `key` LIKE 'site_img_%'"))->fetchAll(PDO::FETCH_KEY_PAIR);
  $result=[];
  foreach(inyouSiteSlots() as $slot=>$labels){
   foreach(['desktop','mobile'] as $device){
@@ -42,7 +42,7 @@ function inyouSiteImages(PDO $pdo):array {
 
 /** Orden y estado del carrusel principal. La imagen original es la diapositiva 0. */
 function inyouHeroOrder(PDO $pdo):array {
- $stmt=$pdo->query("SELECT `value` FROM settings WHERE `key`='site_hero_slides' LIMIT 1");
+ $stmt=$pdo->query(inyouSettingsSql($pdo, "SELECT `value` FROM settings WHERE `key`='site_hero_slides' LIMIT 1"));
  $raw=$stmt->fetchColumn();
  if($raw===false)return [['id'=>0,'active'=>true]];
  $data=json_decode((string)$raw,true);
@@ -60,7 +60,7 @@ function inyouHeroOrder(PDO $pdo):array {
 function inyouHeroSaveOrder(PDO $pdo,array $slides):void {
  if(count($slides)>6)throw new RuntimeException('Máximo 6 banners principales.');
  $json=json_encode(array_values($slides),JSON_THROW_ON_ERROR);
- $pdo->prepare("INSERT INTO settings (`key`,`value`) VALUES ('site_hero_slides',?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)")->execute([$json]);
+ $pdo->prepare(inyouSettingsSql($pdo, "INSERT INTO settings (`key`,`value`) VALUES ('site_hero_slides',?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)"))->execute([$json]);
 }
 function inyouHeroImageKey(int $id,string $device):string {
  if($id<0||$id>5||!in_array($device,['desktop','mobile'],true))throw new RuntimeException('Banner no válido.');
@@ -68,7 +68,7 @@ function inyouHeroImageKey(int $id,string $device):string {
 }
 function inyouHeroImages(PDO $pdo,bool $activeOnly=true):array {
  $slides=inyouHeroOrder($pdo);
- $stmt=$pdo->query("SELECT `key`,`value` FROM settings WHERE `key` LIKE 'site_img_hero_%'");
+ $stmt=$pdo->query(inyouSettingsSql($pdo, "SELECT `key`,`value` FROM settings WHERE `key` LIKE 'site_img_hero_%'"));
  $paths=$stmt->fetchAll(PDO::FETCH_KEY_PAIR);
  $result=[];
  foreach($slides as $slide){

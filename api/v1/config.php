@@ -7,7 +7,7 @@ header('Cache-Control: no-store, max-age=0');
 
 try{
     $pdo=inyouDb();
-    $rows=$pdo->query("SELECT `key`,`value` FROM settings WHERE `key` IN ('whatsapp_phone','whatsapp_enabled','store_ready','currency')")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $rows=$pdo->query(inyouSettingsSql($pdo, "SELECT `key`,`value` FROM settings WHERE `key` IN ('whatsapp_phone','whatsapp_enabled','store_ready','currency')"))->fetchAll(PDO::FETCH_KEY_PAIR);
     echo json_encode([
         'whatsappPhone'=>(string)($rows['whatsapp_phone']??''),
         'whatsappEnabled'=>(string)($rows['whatsapp_enabled']??'0')==='1',

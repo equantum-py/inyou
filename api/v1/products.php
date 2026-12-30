@@ -70,10 +70,10 @@ try {
 
     // Las nuevas imágenes se sirven desde Supabase Storage; compatibilidad con cargas MySQL.
     // Conservamos compatibilidad con archivos anteriores que todavía existan.
-    $imageHasBlobs=(bool)$pdo->query("SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='product_image_blobs'")->fetchColumn();
+    $imageHasBlobs=(bool)$pdo->query("SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=" . ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'pgsql' ? 'current_schema()' : 'DATABASE()') . " AND TABLE_NAME='product_image_blobs'")->fetchColumn();
     $imageStmt = $pdo->prepare(
         $imageHasBlobs
-        ? "SELECT pi.id,pi.file_path,pi.alt_text,IF(pb.image_id IS NULL,0,1) stored_in_db
+        ? "SELECT pi.id,pi.file_path,pi.alt_text,CASE WHEN pb.image_id IS NULL THEN 0 ELSE 1 END stored_in_db
            FROM product_images pi LEFT JOIN product_image_blobs pb ON pb.image_id=pi.id
            WHERE pi.product_id=? ORDER BY pi.is_primary DESC,pi.sort_order ASC,pi.id ASC"
         : "SELECT id,file_path,alt_text,0 stored_in_db FROM product_images

@@ -18,7 +18,7 @@ try{
     for($newId=1;$newId<=5;$newId++)if(!in_array($newId,$used,true))break;
     if($newId>5)throw new RuntimeException('No hay espacios libres para otro banner.');
     // Al reutilizar un número, no reactivar fotos antiguas sin autorización.
-    $pdo->prepare('DELETE FROM settings WHERE `key` IN (?,?)')->execute([inyouHeroImageKey($newId,'desktop'),inyouHeroImageKey($newId,'mobile')]);
+    $pdo->prepare(inyouSettingsSql($pdo, 'DELETE FROM settings WHERE `key` IN (?,?)'))->execute([inyouHeroImageKey($newId,'desktop'),inyouHeroImageKey($newId,'mobile')]);
     $slides[]=['id'=>$newId,'active'=>true];
    }else{
     $slideId=filter_var($_POST['slide_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>5]]);
@@ -49,7 +49,7 @@ try{
    if($slideId!==0)throw new RuntimeException('Sección de imagen no válida.');
    $key=inyouSiteSettingKey($slot,$device);
   }
-  $current=$pdo->prepare('SELECT `value` FROM settings WHERE `key`=?');
+  $current=$pdo->prepare(inyouSettingsSql($pdo, 'SELECT `value` FROM settings WHERE `key`=?'));
   $current->execute([$key]);
   $oldPath=(string)($current->fetchColumn()?:'');
   if($action==='upload'){
@@ -87,12 +87,12 @@ try{
    $newPath=($slot==='hero'&&$slideId>0?'supabase/site/hero_'.$slideId.'-'.$device.'-'.bin2hex(random_bytes(16)):inyouSiteImagePath($slot,$device)).'.'.$ext;
    inyouStorageUpload($newPath,$bytes,$mime);
    try{
-    $pdo->prepare('INSERT INTO settings (`key`,`value`) VALUES (?,?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)')->execute([$key,$newPath]);
+    $pdo->prepare(inyouSettingsSql($pdo, 'INSERT INTO settings (`key`,`value`) VALUES (?,?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)'))->execute([$key,$newPath]);
    }catch(Throwable $e){try{inyouStorageDelete($newPath);}catch(Throwable $ignore){}throw $e;}
    auditLog($pdo,'site.image.upload','site',null,['slot'=>$slot,'device'=>$device]);
    // Previous image remains in Storage as a recovery asset; no destructive cleanup in this action.
   }elseif($action==='reset'){
-   $pdo->prepare('DELETE FROM settings WHERE `key`=?')->execute([$key]);
+   $pdo->prepare(inyouSettingsSql($pdo, 'DELETE FROM settings WHERE `key`=?'))->execute([$key]);
    auditLog($pdo,'site.image.reset','site',null,['slot'=>$slot,'device'=>$device]);
   }else{throw new RuntimeException('Acción no válida.');}
   $anchor=$slot==='hero'?'banner-'.$slideId:'slot-'.$slot;

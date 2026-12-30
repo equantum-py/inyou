@@ -1,10 +1,24 @@
-# Runtime dual — Vercel de prueba + Hostinger producción
+# Runtime dual — Vercel y Hostinger
 
 El mismo código de InYou puede ejecutarse en dos entornos sin duplicar el proyecto.
 
-## 1. Vercel de prueba
+## 1. Vercel
 
-Vercel usa `Dockerfile.vercel` para levantar PHP 8.3 + Apache + PDO MySQL.
+Vercel usa `Dockerfile.vercel` para levantar PHP 8.3 + Apache + PDO MySQL y PostgreSQL.
+
+### Recuperación PostgreSQL pendiente de activación
+
+Usar la migración ya aplicada `restore_inyou_postgres_schema` en el proyecto `inyouecommerce`. El esquema es `inyou`. No ejecutar los scripts MySQL sobre PostgreSQL. La tabla `admin_sessions` debe existir antes de iniciar PHP.
+
+Configurar `INY_DB_DRIVER=pgsql` y las cinco variables de conexión que se enumeran abajo. Usar el host, puerto, base, usuario y contraseña de la conexión directa o del pooler en modo sesión de Supabase. El puerto predeterminado para PostgreSQL es 5432. Se exige TLS. Mantener la contraseña como secreto de servidor. Sin selector se conserva MySQL.
+
+Storage usa un proyecto independiente. Conservar sus dos variables y comprobar el bucket `inyou-products` según [la guía de imágenes](IMAGENES_PERSISTENTES.md).
+
+Comprobación SQL de recuperación sobre 14 tablas. Hay 14 productos, uno activo, 62 variantes, 4 colecciones, 9 registros de imágenes, 6 ajustes y un administrador activo. No se detectaron variantes, imágenes ni asociaciones de colección huérfanas respecto de los productos y colecciones. Estos recuentos no demuestran equivalencia con el respaldo.
+
+Antes de publicar desde main, validar la imagen completa, conexión PDO, inicio de sesión y persistencia entre solicitudes, catálogo, ajustes y acceso a los objetos. Tras publicar, comprobar el endpoint de salud y repetir el recorrido funcional en producción.
+
+### Compatibilidad MySQL
 
 La conexión MySQL se define únicamente mediante variables de entorno:
 

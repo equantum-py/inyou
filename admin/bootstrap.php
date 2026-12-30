@@ -22,6 +22,10 @@ final class InYouDbSessionHandler implements SessionHandlerInterface
 {
     public function __construct(private PDO $pdo)
     {
+        if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'pgsql') {
+            // La migración de Supabase ya creó inyou.admin_sessions.
+            return;
+        }
         $this->pdo->exec("CREATE TABLE IF NOT EXISTS admin_sessions (
             id VARCHAR(128) NOT NULL,
             payload MEDIUMTEXT NOT NULL,
@@ -46,7 +50,9 @@ final class InYouDbSessionHandler implements SessionHandlerInterface
     public function write(string $id,string $data):bool
     {
         $ttl=max(1800,(int)ini_get('session.gc_maxlifetime'));
-        $q=$this->pdo->prepare('INSERT INTO admin_sessions (id,payload,expires_at) VALUES (?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL ? SECOND)) ON DUPLICATE KEY UPDATE payload=VALUES(payload),expires_at=VALUES(expires_at),updated_at=CURRENT_TIMESTAMP');
+        $q=$this->pdo->prepare($this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'pgsql'
+            ? "INSERT INTO admin_sessions (id,payload,expires_at) VALUES (?,?,CURRENT_TIMESTAMP + CAST(? AS integer) * INTERVAL '1 second') ON CONFLICT (id) DO UPDATE SET payload=EXCLUDED.payload,expires_at=EXCLUDED.expires_at,updated_at=CURRENT_TIMESTAMP"
+            : 'INSERT INTO admin_sessions (id,payload,expires_at) VALUES (?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL ? SECOND)) ON DUPLICATE KEY UPDATE payload=VALUES(payload),expires_at=VALUES(expires_at),updated_at=CURRENT_TIMESTAMP');
         return $q->execute([$id,$data,$ttl]);
     }
 
