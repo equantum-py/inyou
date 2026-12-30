@@ -28,3 +28,6 @@
 - Los uploads estándar de Supabase admiten 10 MB, aunque para archivos **superiores a 6 MB** Supabase recomienda TUS reanudable por confiabilidad; si hay fallos con fotos pesadas, implementar carga reanudable antes de exigirlas en producción.
 - El bloqueo del Container Registry de Vercel es independiente de Supabase; si persiste, el código no llegará a la URL pública.
 - Nada de esto habilita ventas, pagos o WhatsApp.
+
+### Recuperación de imágenes tras la migración
+PostgreSQL conserva las rutas. El dominio anterior de Storage devolvió NXDOMAIN. No hay copias de las fotos de catálogo ni de los banners en los tres ZIP del historial de Git. Recuperar el proyecto anterior o importar los originales con sus rutas en el bucket de destino antes de cambiar las variables de Storage. Verificar ambas fotos de Remera Rosa y los banners de escritorio y móvil.

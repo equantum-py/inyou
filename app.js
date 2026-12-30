@@ -54,7 +54,10 @@ function productCard(product,{favoriteOnly=false}={}){
   const art=node('div','product-image');
   const illustrativePhoto=demo?samplePhotos[product.id]:null;
   if(product.image||illustrativePhoto){
-    const image=node('img');image.src=illustrativePhoto||product.image;image.alt=illustrativePhoto?`Fotografía referencial para ${product.name}`:product.images?.find(img=>img.src===product.image)?.alt||`Fotografía de ${product.name}`;image.loading='lazy';image.decoding='async';image.addEventListener('error',()=>{image.remove();art.append(illustration())});art.append(image);
+    const image=node('img');image.src=illustrativePhoto||product.image;image.alt=illustrativePhoto?`Fotografía referencial para ${product.name}`:product.images?.find(img=>img.src===product.image)?.alt||`Fotografía de ${product.name}`;image.loading='lazy';image.decoding='async';art.append(image);
+    const placeholder=illustration();
+    image.addEventListener('error',()=>{if(image.parentNode===art)image.replaceWith(placeholder)});
+    image.addEventListener('load',()=>{if(placeholder.parentNode===art)placeholder.replaceWith(image)});
     if(illustrativePhoto)art.append(node('span','product-tag sample-photo-label','Imagen referencial'));
   }else art.append(illustration());
   // Galería navegable sin abrir la ficha: se muestran todas las fotos publicadas.
