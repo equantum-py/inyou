@@ -6,7 +6,7 @@ El mismo código de InYou puede ejecutarse en dos entornos sin duplicar el proye
 
 Vercel usa `Dockerfile.vercel` para levantar PHP 8.3 + Apache + PDO MySQL y PostgreSQL.
 
-### Recuperación PostgreSQL pendiente de activación
+### Recuperación PostgreSQL activa en producción
 
 Usar la migración ya aplicada `restore_inyou_postgres_schema` en el proyecto `inyouecommerce`. El esquema es `inyou`. No ejecutar los scripts MySQL sobre PostgreSQL. La tabla `admin_sessions` debe existir antes de iniciar PHP.
 
@@ -16,7 +16,7 @@ Storage usa un proyecto independiente. Conservar sus dos variables y comprobar e
 
 Comprobación SQL de recuperación sobre 14 tablas. Hay 14 productos, uno activo, 62 variantes, 4 colecciones, 9 registros de imágenes, 6 ajustes y un administrador activo. No se detectaron variantes, imágenes ni asociaciones de colección huérfanas respecto de los productos y colecciones. Estos recuentos no demuestran equivalencia con el respaldo.
 
-Antes de publicar desde main, validar la imagen completa, conexión PDO, inicio de sesión y persistencia entre solicitudes, catálogo, ajustes y acceso a los objetos. Tras publicar, comprobar el endpoint de salud y repetir el recorrido funcional en producción.
+Versión publicada desde main en ff43644. Vercel READY. HTTP 200 en health (connected), login con sesión persistente, config, site-images y products (Fe & Esperanza, seis variantes). Pendientes de comprobación el acceso autenticado y la descarga de las dos imágenes públicas por bloqueo del proxy.
 
 ### Compatibilidad MySQL
 
