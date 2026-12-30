@@ -122,3 +122,6 @@ E05 debe implementar pedidos/consultas y configuración comercial sin habilitar 
 ### Home V2 — boutique comercial (30/12/2026)
 
 Rediseño aislado en `index.html` y `inyou-home.css`: header de una fila, banner a ancho disponible con proporción real controlada, beneficios, categorías rectangulares, hasta cinco novedades (dos visibles por vez en móvil), campañas y colecciones compactas. El catálogo completo conserva filtros, variantes, carrito y favoritos. Los slots de banners e imágenes del administrador conservan sus selectores y el contenido proviene de las API existentes; no se crean productos de ejemplo en producción. Las ventas permanecen sujetas a la configuración comercial existente. Validar el diseño con imágenes reales cargadas desde el panel.
+
+### Home V2.1
+Refinamiento de encabezado, categorías, campañas, pie de página y sección de marca. Novedades muestra únicamente artículos con referencia de imagen; si no existen, ofrece acceso compacto al catálogo completo. No se modifican imágenes administradas, datos ni ventas. Pendiente cargar fotografías originales diferenciadas y validar visualmente en dispositivos.
