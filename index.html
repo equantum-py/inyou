@@ -59,6 +59,36 @@ html:has(.home-v2){scroll-padding-top:220px}
 .style-chips svg{width:38px;height:38px;padding:8px;border:1px solid #eadbd6;border-radius:50%;background:#f5ece8}
 html:has(.home-v2){scroll-padding-top:220px}
 }
+
+/* Compact editorial header */
+.home-v2 .header-inner{height:64px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px}
+.home-v2 .header-identity{display:flex;align-items:center;gap:16px;min-width:0}
+.home-v2 .header-identity .wordmark{flex:none}
+.home-v2 .header-identity .brand-isotype{width:130px;max-height:56px}
+.home-v2 .header-identity .style-heading{font-size:18px;white-space:nowrap;border-left:1px solid #d9cec5;padding-left:16px}
+.home-v2 .header-identity .style-heading em{display:inline}
+.home-v2 .header-identity .style-heading:after{display:none}
+.home-v2 .style-discovery{padding:2px 0 10px}
+.home-v2 .style-search-row{display:block;max-width:1000px}
+.home-v2 .header-search:before{display:none}
+.home-v2 .header-search .search-top{height:44px}
+.home-v2 .header-search #styleSearchSubmit{height:34px}
+.home-v2 .style-chips{margin-top:8px;gap:8px}
+.home-v2 .style-chips button{padding:5px 13px;font-size:12px}
+.home-v2 .style-chips svg{width:17px;height:17px}
+html:has(.home-v2){scroll-padding-top:170px}
+@media(max-width:1200px){.home-v2 .header-identity .style-heading{display:none}}
+@media(max-width:900px){
+.home-v2 .header-inner{height:52px;grid-template-columns:40px minmax(0,1fr) auto;gap:5px}
+.home-v2 .header-identity{justify-self:center}
+.home-v2 .header-identity .brand-isotype{width:108px;max-height:48px}
+.home-v2 .style-discovery{padding:2px 0 8px}
+.home-v2 .header-search .search-top{height:40px}
+.home-v2 .header-search #styleSearchSubmit{height:32px;width:32px}
+.home-v2 .style-chips button{flex:0 0 auto;flex-direction:row;border:1px solid #e5d5d0;padding:5px 9px;font-size:11px}
+.home-v2 .style-chips svg{width:16px;height:16px;padding:0;border:0;background:none}
+html:has(.home-v2){scroll-padding-top:155px}
+}
 </style>
 </head>
 <body class="home-v2">
@@ -78,7 +108,7 @@ html:has(.home-v2){scroll-padding-top:220px}
   <header class="site-header">
     <div class="header-inner container">
       <button class="menu-button" type="button" id="openMenu" aria-label="Abrir menú"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <a class="wordmark" href="#inicio" aria-label="InYou, ir al inicio"><img class="brand-isotype" src="/assets/inyou-logo-horizontal.svg" alt="InYou" width="175" height="88"></a>
+      <div class="header-identity"><a class="wordmark" href="#inicio" aria-label="InYou, ir al inicio"><img class="brand-isotype" src="/assets/inyou-logo-horizontal.svg" alt="InYou" width="175" height="88"></a><div class="style-heading">Encontrá <em>tu estilo</em></div></div>
       
       <nav class="desktop-nav" aria-label="Navegación principal">
         <a href="#destacados" data-audience-link="Mujer">Mujer</a><a href="#destacados" data-audience-link="Hombre">Hombre</a><a href="#destacados" data-audience-link="Unisex">Unisex</a><button type="button" data-type-quick="kepi">Kepis</button><a href="#colecciones">Colecciones</a>
@@ -88,7 +118,7 @@ html:has(.home-v2){scroll-padding-top:220px}
         <button class="icon-action cart-icon" type="button" id="openCart" aria-label="Abrir carrito"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Zm4 1V6a3 3 0 0 1 6 0v3"/></svg><span id="cartCount" class="mini-count">0</span></button>
       </div>
     </div>
-  <section class="style-discovery container" aria-label="Encontrá tu estilo"><div class="style-search-row"><div class="style-heading">Encontrá <em>tu estilo</em></div><div class="search-panel header-search" id="searchPanel" hidden><div class="search-shell"><div class="search-top"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="smartSearch" type="search" aria-label="Buscar productos" placeholder="¿Qué vas a vestir hoy?" autocomplete="off"><button id="styleSearchSubmit" type="button"><span>Buscar</span> →</button><button id="closeSearch" type="button" hidden>×</button></div><div id="searchSuggestions" class="search-suggestions"><p>Probá buscar “remera”, “floral”, “mujer” o “kepi”.</p></div></div></div></div><div class="style-chips"><button type="button" data-quick="Todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 22c-5 0-8-3-8-7 0-3 2-5 4-7 0 3 2 4 2 4 3-4 3-7 3-10 5 5 7 9 7 13 0 4-3 7-8 7Z"/></svg><span>Novedades</span></button><button type="button" class="collection-card-link" data-filter="Esenciales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 12 9-9h8v8l-9 10Z"/><circle cx="16" cy="7" r="1"/></svg><span>Básicos</span></button><button type="button" data-quick="Todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 9C5-1 2 9 9 12c-10 7 0 10 3 3 7 10 10 0 3-3 10-7 0-10-3-3Z"/></svg><span>Primavera / Verano</span></button><button type="button" data-type-quick="kepi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 15a9 9 0 0 1 18 0v2H3Zm10 2c5 0 9 1 9 3H8"/></svg><span>Kepis</span></button><button type="button" data-quick="Todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></svg><span>Explorar todo</span></button></div></section>
+  <section class="style-discovery container" aria-label="Encontrá tu estilo"><div class="style-search-row"><div class="search-panel header-search" id="searchPanel" hidden><div class="search-shell"><div class="search-top"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="smartSearch" type="search" aria-label="Buscar productos" placeholder="¿Qué vas a vestir hoy?" autocomplete="off"><button id="styleSearchSubmit" type="button"><span>Buscar</span> →</button><button id="closeSearch" type="button" hidden>×</button></div><div id="searchSuggestions" class="search-suggestions"><p>Probá buscar “remera”, “floral”, “mujer” o “kepi”.</p></div></div></div></div><div class="style-chips"><button type="button" data-quick="Todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 22c-5 0-8-3-8-7 0-3 2-5 4-7 0 3 2 4 2 4 3-4 3-7 3-10 5 5 7 9 7 13 0 4-3 7-8 7Z"/></svg><span>Novedades</span></button><button type="button" class="collection-card-link" data-filter="Esenciales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 12 9-9h8v8l-9 10Z"/><circle cx="16" cy="7" r="1"/></svg><span>Básicos</span></button><button type="button" data-quick="Todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 9C5-1 2 9 9 12c-10 7 0 10 3 3 7 10 10 0 3-3 10-7 0-10-3-3Z"/></svg><span>Primavera / Verano</span></button><button type="button" data-type-quick="kepi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 15a9 9 0 0 1 18 0v2H3Zm10 2c5 0 9 1 9 3H8"/></svg><span>Kepis</span></button><button type="button" data-quick="Todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></svg><span>Explorar todo</span></button></div></section>
   </header>
 
   <main>
