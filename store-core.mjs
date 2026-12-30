@@ -20,7 +20,7 @@ export function normalizeCatalog(payload) {
     if (typeof p.id !== 'string' || !/^[a-z0-9-]{3,60}$/.test(p.id) || seenIds.has(p.id)) throw new Error('ID de producto inválido o duplicado.');
     seenIds.add(p.id);
     if (typeof p.name !== 'string' || !p.name.trim() || p.name.length > 100) throw new Error('Nombre de producto inválido.');
-    if (!COLLECTIONS.includes(p.collection)) throw new Error(`Colección inválida: ${p.id}`);
+    if (typeof p.collection !== 'string' || !p.collection.trim() || p.collection.length > 160) throw new Error(`Colección inválida: ${p.id}`);
     if (!Number.isInteger(p.priceGs) || p.priceGs <= 0) throw new Error(`Precio inválido: ${p.id}`);
     if (typeof p.published !== 'boolean') throw new Error(`Estado de publicación inválido: ${p.id}`);
     if (typeof p.description !== 'string' || p.description.length > 1000) throw new Error(`Descripción inválida: ${p.id}`);
@@ -58,7 +58,8 @@ export function normalizeCatalog(payload) {
       return {sku:v.sku,size:v.size,color:v.color,mode:v.mode,stock:v.stock,leadTime:v.leadTime,priceGs};
     });
 
-    return {id:p.id,name:p.name,description:p.description,collection:p.collection,tipo,para,fit,priceGs:p.priceGs,image,images,published:p.published,variants};
+    const collections=Array.isArray(p.collections)?[...new Set(p.collections.filter(c=>typeof c==='string'&&c.trim()&&c.length<=160))]:[p.collection];
+    return {id:p.id,name:p.name,description:p.description,collection:p.collection,collections,tipo,para,fit,priceGs:p.priceGs,image,images,published:p.published,variants};
   }).filter(p=>p.published);
 }
 
