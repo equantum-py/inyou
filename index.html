@@ -14,8 +14,32 @@
   <link rel="stylesheet" href="inyou-home.css?v=2" />
   <script defer src="/hero-carousel.js?v=2"></script>
   <script defer src="/site-images.js?v=5"></script>
-  <script type="module" src="app.js?v=home-v4"></script>
+  <script type="module" src="app.js?v=home-v5"></script>
   <script type="module" src="e05-variants.js"></script>
+<style>
+.home-v2 .header-inner{height:auto;min-height:70px;grid-template-columns:1fr minmax(260px,620px) 1fr;grid-template-rows:64px auto;gap:0 18px}
+.home-v2 .header-inner>.wordmark{grid-column:1;grid-row:1;justify-self:start}
+.home-v2 .header-inner>.header-actions{grid-column:3;grid-row:1;justify-self:end}
+.home-v2 .header-inner>.desktop-nav{grid-column:1/-1;grid-row:2;justify-self:center;gap:32px}
+.home-v2 .desktop-nav a,.home-v2 .desktop-nav button{padding:9px 0 12px}
+.home-v2 .header-inner>.header-search,.home-v2 .header-inner>.header-search[hidden]{display:block!important;position:relative;inset:auto;grid-column:2;grid-row:1;background:none;z-index:45;min-width:0}
+.home-v2 .header-search .search-shell{margin:0;max-width:none;border:0;background:none;overflow:visible;border-radius:0}
+.home-v2 .header-search .search-top{display:flex;gap:10px;padding:0 14px;height:43px;border:1px solid #d9cec5;border-radius:6px;background:#fffdf9;color:#70081e}
+.home-v2 .header-search .search-top:focus-within{border-color:#70081e}
+.home-v2 .header-search .search-top input{min-width:0;width:100%;padding:0;font-size:14px;background:transparent;color:#191716}
+.home-v2 .header-search #closeSearch{display:none}
+.home-v2 .header-search .search-suggestions{display:none;position:absolute;top:calc(100% + 5px);left:0;right:0;background:#fffdf9;border:1px solid #eae1d9;border-radius:6px;box-shadow:0 8px 24px #0002;padding:12px;max-height:55vh;overflow:auto;font-size:13px}
+.home-v2 .header-search:not([hidden]):focus-within .search-suggestions{display:block}
+html:has(.home-v2){scroll-padding-top:125px}
+@media(max-width:900px){
+.home-v2 .header-inner{grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:56px auto;gap:0 5px;padding-bottom:9px}
+.home-v2 .header-inner>.menu-button{grid-column:1;grid-row:1}
+.home-v2 .header-inner>.wordmark{grid-column:2;grid-row:1}
+.home-v2 .header-inner>.header-search,.home-v2 .header-inner>.header-search[hidden]{grid-column:1/-1;grid-row:2}
+.home-v2 .header-inner>.desktop-nav{display:none}
+.home-v2 .header-search .search-top{height:40px}
+}
+</style>
 </head>
 <body class="home-v2">
   <a class="skip-link" href="#destacados" data-quick="Todos">Saltar al catálogo</a>
@@ -35,12 +59,12 @@
     <div class="header-inner container">
       <button class="menu-button" type="button" id="openMenu" aria-label="Abrir menú"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <a class="wordmark" href="#inicio" aria-label="InYou, ir al inicio"><img class="brand-isotype" src="/assets/inyou-logo-horizontal.svg" alt="InYou" width="175" height="88"></a>
+      <div class="search-panel header-search" id="searchPanel" hidden><div class="search-shell"><div class="search-top"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="smartSearch" type="search" aria-label="Buscar productos" placeholder="¿Qué estás buscando?" autocomplete="off"><button id="closeSearch">×</button></div><div id="searchSuggestions" class="search-suggestions"><p>Probá buscar “remera”, “floral”, “mujer” o “kepi”.</p></div></div></div>
       <nav class="desktop-nav" aria-label="Navegación principal">
         <a href="#destacados" data-audience-link="Mujer">Mujer</a><a href="#destacados" data-audience-link="Hombre">Hombre</a><a href="#destacados" data-audience-link="Unisex">Unisex</a><button type="button" data-type-quick="kepi">Kepis</button><a href="#colecciones">Colecciones</a>
       </nav>
       <div class="header-actions">
-        <button class="icon-action" type="button" id="openSearch" aria-label="Buscar"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>
-        <button class="icon-action favorites-header" type="button" id="openFavorites" aria-label="Favoritos"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.5c0 4.1-8.8 9.6-8.8 9.6S3.2 12.6 3.2 8.5a4.6 4.6 0 0 1 8.8-1.7 4.6 4.6 0 0 1 8.8 1.7Z"/></svg><span id="favoriteCount" class="mini-count">0</span></button>
+          <button class="icon-action favorites-header" type="button" id="openFavorites" aria-label="Favoritos"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.5c0 4.1-8.8 9.6-8.8 9.6S3.2 12.6 3.2 8.5a4.6 4.6 0 0 1 8.8-1.7 4.6 4.6 0 0 1 8.8 1.7Z"/></svg><span id="favoriteCount" class="mini-count">0</span></button>
         <button class="icon-action cart-icon" type="button" id="openCart" aria-label="Abrir carrito"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Zm4 1V6a3 3 0 0 1 6 0v3"/></svg><span id="cartCount" class="mini-count">0</span></button>
       </div>
     </div>
@@ -149,7 +173,6 @@
 
   <div class="mobile-menu" id="mobileMenu" hidden><div class="mobile-menu-head"><strong class="menu-brand"><img src="/assets/inyou-logo-horizontal.svg" alt="InYou" width="155" height="79"></strong><button id="closeMenu" aria-label="Cerrar">×</button></div><nav><a href="#inicio">Inicio</a><a href="#destacados" data-quick="Todos">Catálogo</a><a href="#destacados" data-audience-link="Mujer">Mujer</a><a href="#destacados" data-audience-link="Hombre">Hombre</a><a href="#destacados" data-audience-link="Unisex">Unisex</a><a href="#destacados" data-type-quick="kepi">Kepis</a><a href="#colecciones">Colecciones</a><a href="talles.html">Guía de talles</a></nav></div>
 
-  <div class="search-panel" id="searchPanel" hidden><div class="search-shell"><div class="search-top"><input id="smartSearch" type="search" placeholder="Buscar remeras, colores, colecciones..." autocomplete="off"><button id="closeSearch">×</button></div><div id="searchSuggestions" class="search-suggestions"><p>Probá buscar “remera”, “floral”, “mujer” o “kepi”.</p></div></div></div>
 
   <div class="favorites-panel" id="favoritesPanel" hidden><div class="favorites-shell"><div class="drawer-heading"><div><span class="section-kicker">GUARDADOS</span><h2>Mis favoritos</h2></div><button id="closeFavorites" class="icon-button">×</button></div><div id="favoriteItems" class="favorite-items"></div></div></div>
 
@@ -157,5 +180,8 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div class="drawer-backdrop" id="backdrop" hidden></div>
   <aside class="drawer" id="cartDrawer" aria-modal="true" aria-hidden="true" role="dialog" aria-label="Carrito" tabindex="-1" inert><div class="drawer-heading"><div><span class="section-kicker">TU SELECCIÓN</span><h2>Mi carrito</h2></div><button id="closeCart" class="icon-button">×</button></div><div id="cartItems" class="cart-items"></div><div class="drawer-footer"><div class="subtotal"><span>Subtotal estimado</span><strong id="cartSubtotal">G. 0</strong></div><p>Delivery disponible. El envío y pago se confirman por WhatsApp.</p><button class="checkout" id="checkout" disabled>Consultar por WhatsApp ↗</button><p id="checkoutReason"></p></div></aside>
+<script>
+(()=>{const panel=document.getElementById('searchPanel'),input=document.getElementById('smartSearch');if(!panel||!input)return;input.addEventListener('focus',()=>{panel.hidden=false});input.addEventListener('input',()=>{panel.hidden=false});panel.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.hidden=true;input.blur()}});document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target))panel.hidden=true});})();
+</script>
 </body>
 </html>
