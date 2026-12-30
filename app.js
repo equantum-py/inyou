@@ -172,12 +172,7 @@ async function load(){
       copy.setAttribute('aria-hidden','true');
       track.append(copy);
     }
-    toggle.hidden=false;
-    toggle.addEventListener('click',()=>{
-      const paused=track.classList.toggle('is-paused');
-      toggle.textContent=paused?'▶':'Ⅱ';
-      toggle.setAttribute('aria-label',paused?'Reanudar anuncio':'Pausar anuncio');
-    });
+    toggle?.remove();
   }
   qs('#year').textContent=new Date().getFullYear();favorites=readFavorites();renderFavoriteCount();if(demo){qs('#demoBanner').hidden=false;qs('#notice').textContent='VISTA DE COLECCIÓN · Artículos ilustrativos · Sin ventas habilitadas'}
   try{const catalogUrl=demo?'./data/catalog.demo.json':'./api/v1/products.php';const configUrl=demo?'./data/config.json':'./api/v1/config.php';const [configRes,catalogRes]=await Promise.all([fetch(configUrl,{cache:'no-store',headers:{Accept:'application/json'}}),fetch(catalogUrl,{cache:'no-store',headers:{Accept:'application/json'}})]);if(!configRes.ok)throw new Error('No fue posible leer la configuración.');if(!catalogRes.ok)throw new Error('No fue posible cargar el catálogo.');config=await configRes.json();catalog=normalizeCatalog(await catalogRes.json());cart=cleanCart(readCart(),catalog);writeCart()}catch(e){console.error(e);toast('No se pudo cargar el catálogo.');catalog=[];cart=[]}
